@@ -281,6 +281,11 @@ footer.site .legal { grid-column:1/-1; border-top:1px solid var(--divider); padd
 .plans { display:grid; grid-template-columns:1fr 1fr; gap:24px; max-width:920px; margin:0 auto; }
 .plan { padding:28px; }
 .plan h3 { font-size:26px; margin:6px 0 4px; }
+.plan .price { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin:2px 0 6px; }
+.plan .price b { font-size:40px; font-weight:800; line-height:1.1; letter-spacing:-.02em; }
+.plan .price span { color:var(--muted); font-weight:500; }
+.plan.premium .price b { color:#b86e00; }
+.plans-note { text-align:center; color:var(--muted); font-size:14px; margin:18px auto 0; max-width:920px; }
 .plan .sub { color:var(--muted); margin:0 0 14px; }
 .plan ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
 .plan li { display:flex; gap:10px; align-items:flex-start; line-height:1.45; }

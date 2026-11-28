@@ -426,6 +426,7 @@ const home = {
     plansSub: "Sans abonnement. Les cours, les examens par thème et le répertoire des panneaux restent gratuits.",
     free: {
       tag: "Gratuit", h: "Pour bien apprendre", sub: "Sans publicité, sans carte de crédit.",
+      price: "0 $", per: "pour toujours",
       items: [
         "12 modules et 109 leçons, avec leurs quiz",
         "9 examens par thème, illimités",
@@ -435,15 +436,17 @@ const home = {
       ],
     },
     premium: {
-      tag: "Premium", h: "Pour viser la réussite", sub: "Un seul achat, sans abonnement.",
+      tag: "Premium", h: "Pour viser la réussite", sub: "Pour arriver prêt le jour de l'examen.",
+      price: "12,99 $", per: "une seule fois, accès à vie",
       items: [
-        "Une banque de questions exclusives",
+        "200 questions exclusives",
         "Des examens blancs illimités",
         "Trois examens de signalisation",
         "La révision ciblée de tes points faibles",
         "Les cartes-éclair de toutes les familles de panneaux",
       ],
     },
+    plansNote: "Prix en dollars canadiens, taxes en sus. Le prix exact est affiché dans l'application avant l'achat.",
     tryLabel: "Essaie",
     tryH: "Une question, tout de suite",
     trySub: "Tirée de nos examens blancs. Choisis ta réponse.",
@@ -461,7 +464,7 @@ const home = {
     faqH: "Questions fréquentes",
     faq: [
       ["MotoMastery est-elle une application officielle ?", "Non. MotoMastery est une application indépendante, non affiliée à la SAAQ. Elle t'aide à te préparer à l'examen théorique du permis moto au Québec ; pour les règles officielles, consulte le guide de la SAAQ."],
-      ["Qu'est-ce qui est gratuit ?", "Les 12 modules et leurs leçons, les 9 examens par thème, le répertoire des 204 panneaux et des examens blancs. Premium ajoute des questions exclusives, des examens blancs illimités et la révision ciblée, en un seul achat, sans abonnement."],
+      ["Qu'est-ce qui est gratuit ?", "Les 12 modules et leurs leçons, les 9 examens par thème, le répertoire des 204 panneaux et des examens blancs. Premium ajoute 200 questions exclusives, des examens blancs illimités et la révision ciblée, pour 12,99 $ une seule fois, sans abonnement."],
       ["Faut-il créer un compte ?", "Non pour commencer : tu peux essayer l'application sans compte. Un compte gratuit garde ta progression et la retrouve sur tous tes appareils."],
       ["Sur quels appareils ?", "Android bientôt sur Google Play, puis iPhone sur l'App Store. Ta progression te suit d'un appareil à l'autre."],
       ["Que deviennent mes données ?", "Aucune publicité. Tu peux supprimer ton compte et toutes tes données à tout moment, directement depuis l'application."],
@@ -538,6 +541,7 @@ const home = {
     plansSub: "No subscription. Lessons, topic exams and the road sign directory stay free.",
     free: {
       tag: "Free", h: "To learn well", sub: "No ads, no credit card.",
+      price: "$0", per: "forever",
       items: [
         "12 modules and 109 lessons, with their quizzes",
         "9 unlimited topic exams",
@@ -547,15 +551,17 @@ const home = {
       ],
     },
     premium: {
-      tag: "Premium", h: "To aim for success", sub: "One purchase, no subscription.",
+      tag: "Premium", h: "To aim for success", sub: "To walk in ready on exam day.",
+      price: "$12.99", per: "one time, lifetime access",
       items: [
-        "A bank of exclusive questions",
+        "200 exclusive questions",
         "Unlimited mock exams",
         "Three road sign exams",
         "A targeted review of your weak spots",
         "Flashcards for every road sign family",
       ],
     },
+    plansNote: "Prices in Canadian dollars, plus applicable taxes. The exact price is shown in the app before purchase.",
     tryLabel: "Try it",
     tryH: "One question, right now",
     trySub: "Taken from our mock exams (in French in the app). Pick your answer.",
@@ -574,7 +580,7 @@ const home = {
     faq: [
       ["Is MotoMastery an official app?", "No. MotoMastery is an independent app, not affiliated with the SAAQ. It helps you prepare for Quebec's motorcycle knowledge test; for the official rules, see the SAAQ guide."],
       ["Is the app in English?", "No. The app, its lessons and its exams are in French for now. An English version may come later."],
-      ["What is free?", "The 12 modules and their lessons, the 9 topic exams, the 204-sign directory and mock exams. Premium adds exclusive questions, unlimited mock exams and targeted review, as one purchase with no subscription."],
+      ["What is free?", "The 12 modules and their lessons, the 9 topic exams, the 204-sign directory and mock exams. Premium adds 200 exclusive questions, unlimited mock exams and targeted review, for $12.99 one time, no subscription."],
       ["Do I need an account?", "Not to start: you can try the app without an account. A free account keeps your progress and brings it to all your devices."],
       ["What happens to my data?", "No ads. You can delete your account and all your data at any time, right from the app."],
     ],
@@ -621,6 +627,7 @@ function step(H, s, i, root) {
 const plan = (P, cls) => `<div class="card plan${cls}">
         <span class="tag">${P.tag}</span>
         <h3>${P.h}</h3>
+        <p class="price"><b>${P.price}</b><span>${P.per}</span></p>
         <p class="sub">${P.sub}</p>
         <ul>
           ${P.items.map((it) => `<li>${it}</li>`).join("\n          ")}
@@ -716,6 +723,7 @@ function homeBody(lang, root) {
       ${plan(H.free, "")}
       ${plan(H.premium, " premium")}
     </div>
+    <p class="plans-note">${H.plansNote}</p>
   </div>
 </section>
 
