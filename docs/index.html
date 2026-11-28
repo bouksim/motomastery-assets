@@ -21,16 +21,14 @@
 <meta property="og:url" content="https://motomastery.app/">
 <meta property="og:image" content="https://motomastery.app/site/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./site/style.css?v=11f2fe8f">
+<link rel="preload" href="./site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./site/style.css?v=242ba1b7">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://motomastery.app/#org","name":"Mastery Software","url":"https://motomastery.app/","logo":"https://motomastery.app/site/icon-192.png","email":"support@motomastery.app"},{"@type":"MobileApplication","name":"MotoMastery","url":"https://motomastery.app/","description":"Cours complets, 204 panneaux et examens blancs pour le test théorique du permis moto au Québec. Sans pub, sans abonnement.","inLanguage":"fr-CA","operatingSystem":"Android, iOS","applicationCategory":"EducationalApplication","image":"https://motomastery.app/site/og.png","publisher":{"@id":"https://motomastery.app/#org"},"offers":{"@type":"Offer","price":"0","priceCurrency":"CAD"}}]}</script>
 </head>
 <body>
 <header class="nav home">
   <div class="wrap">
-    <a class="brand-logo" href="./"><img src="./site/logo-white.png" alt="MotoMastery" width="334" height="154"></a>
+    <a class="brand-logo" href="./"><img src="./site/logo-white.webp" alt="MotoMastery" width="334" height="154"></a>
     <nav class="links">
       <a class="hide-sm" href="./#parcours">Le parcours</a>
       <a class="hide-sm" href="./#panneaux">Panneaux</a>
@@ -45,7 +43,7 @@
 <section class="hero">
   <div class="wrap">
     <div class="copy">
-      <img class="logo" src="./site/logo-white.png" alt="MotoMastery" width="334" height="154">
+      <img class="logo" src="./site/logo-white.webp" alt="MotoMastery" width="334" height="154">
       <p class="hello">Permis moto · Québec</p>
       <h1>Ton permis moto, bien préparé.</h1>
       <p class="lead">Cours complets, panneaux et examens blancs pour le test théorique moto du Québec.</p>
@@ -57,11 +55,11 @@
     </div>
     <div class="visual">
       <div class="signs" aria-hidden="true">
-        <div class="sign s1"><img src="./site/signs/P-70-2.png" alt=""></div>
-        <div class="sign s2"><img src="./site/signs/D-310-2.png" alt=""></div>
-        <div class="sign s3"><img src="./site/signs/P-10.png" alt=""></div>
+        <div class="sign s1"><img src="./site/signs/P-70-2.webp" alt="" width="145" height="192"></div>
+        <div class="sign s2"><img src="./site/signs/D-310-2.webp" alt="" width="192" height="192"></div>
+        <div class="sign s3"><img src="./site/signs/P-10.webp" alt="" width="191" height="192"></div>
       </div>
-      <div class="phone"><img src="./site/01-accueil.webp" alt="Écran d'accueil de MotoMastery" width="540" height="1054"></div>
+      <div class="phone"><img src="./site/01-accueil.webp" alt="Écran d'accueil de MotoMastery" width="540" height="1054" fetchpriority="high"></div>
     </div>
   </div>
 </section>
@@ -243,7 +241,7 @@
 
 <section class="final" id="telecharger">
   <div class="wrap">
-    <img class="final-logo" src="./site/logo-white.png" alt="" width="334" height="154">
+    <img class="final-logo" src="./site/logo-white.webp" alt="" width="334" height="154">
     <h2>Prêt pour ton examen ?</h2>
     <p>Commence par une leçon, gratuitement, sans créer de compte.</p>
     <div class="badges"><img src="./site/google-play-fr.png" alt="Disponible sur Google Play" width="646" height="192"><img src="./site/app-store-fr.svg" alt="Télécharger dans l'App Store" width="127" height="40"></div>

@@ -185,15 +185,13 @@ ${alternates}
 <meta property="og:url" content="${siteUrl}/${canonical}">
 <meta property="og:image" content="${siteUrl}/site/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
+<link rel="preload" href="${root}site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}site/style.css?v=${version("style.css")}">
 ${isHome ? jsonLd(lang, title, description, canonical) : ""}</head>
 <body>
 <header class="nav${isHome ? " home" : ""}">
   <div class="wrap">
-    <a class="brand-logo" href="${root}${p}"><img src="${root}site/logo-white.png" alt="MotoMastery" width="334" height="154"></a>
+    <a class="brand-logo" href="${root}${p}"><img src="${root}site/logo-white.webp" alt="MotoMastery" width="334" height="154"></a>
     <nav class="links">
       <a class="hide-sm" href="${root}${p}#parcours">${L.route}</a>
       <a class="hide-sm" href="${root}${p}#panneaux">${L.signs}</a>
@@ -637,7 +635,7 @@ function homeBody(lang, root) {
 <section class="hero">
   <div class="wrap">
     <div class="copy">
-      <img class="logo" src="${root}site/logo-white.png" alt="MotoMastery" width="334" height="154">
+      <img class="logo" src="${root}site/logo-white.webp" alt="MotoMastery" width="334" height="154">
       <p class="hello">${H.hello}</p>
       <h1>${H.h1}</h1>
       <p class="lead">${H.lead}</p>
@@ -649,11 +647,11 @@ function homeBody(lang, root) {
     </div>
     <div class="visual">
       <div class="signs" aria-hidden="true">
-        <div class="sign s1"><img src="${root}site/signs/P-70-2.png" alt=""></div>
-        <div class="sign s2"><img src="${root}site/signs/D-310-2.png" alt=""></div>
-        <div class="sign s3"><img src="${root}site/signs/P-10.png" alt=""></div>
+        <div class="sign s1"><img src="${root}site/signs/P-70-2.webp" alt="" width="145" height="192"></div>
+        <div class="sign s2"><img src="${root}site/signs/D-310-2.webp" alt="" width="192" height="192"></div>
+        <div class="sign s3"><img src="${root}site/signs/P-10.webp" alt="" width="191" height="192"></div>
       </div>
-      <div class="phone"><img src="${root}site/01-accueil.webp" alt="${H.heroAlt}" width="540" height="1054"></div>
+      <div class="phone"><img src="${root}site/01-accueil.webp" alt="${H.heroAlt}" width="540" height="1054" fetchpriority="high"></div>
     </div>
   </div>
 </section>
@@ -764,7 +762,7 @@ function homeBody(lang, root) {
 
 <section class="final" id="telecharger">
   <div class="wrap">
-    <img class="final-logo" src="${root}site/logo-white.png" alt="" width="334" height="154">
+    <img class="final-logo" src="${root}site/logo-white.webp" alt="" width="334" height="154">
     <h2>${H.finalH}</h2>
     <p>${H.finalP}</p>
     ${badges(H, root)}
