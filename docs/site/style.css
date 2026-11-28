@@ -197,7 +197,7 @@ a { color:var(--primary); }
 
 /* Pied de page */
 footer.site { margin-top:96px; background:var(--surface); border-top:1px solid var(--divider); }
-footer.site .wrap { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:28px; padding-top:44px; padding-bottom:28px; }
+footer.site .wrap { display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:28px; padding-top:44px; padding-bottom:28px; }
 footer.site .brand { color:var(--text); }
 footer.site h4 { margin:0 0 10px; font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
 footer.site ul { list-style:none; padding:0; margin:0; }
@@ -206,7 +206,8 @@ footer.site li a { color:var(--text); text-decoration:none; }
 footer.site li a:hover { color:var(--primary); }
 footer.site .about { color:var(--muted); font-size:15px; max-width:26em; }
 footer.site .legal { grid-column:1/-1; border-top:1px solid var(--divider); padding-top:18px; font-size:13px; color:var(--muted); }
-@media (max-width:700px) { footer.site .wrap { grid-template-columns:1fr; } }
+@media (max-width:860px) { footer.site .wrap { grid-template-columns:1fr 1fr; } footer.site .wrap > div:first-child { grid-column:1/-1; } }
+@media (max-width:520px) { footer.site .wrap { grid-template-columns:1fr; } }
 
 /* ---------------------------------------------------------------
    Refonte 2026-11 : logo blanc, éventail de panneaux, promesses,
@@ -318,3 +319,52 @@ footer.site .legal { grid-column:1/-1; border-top:1px solid var(--divider); padd
 .final .badges img { height:52px; width:auto; }
 .final .soon-line { margin-top:12px; }
 .final + footer.site { margin-top:64px; }
+
+/* Comparaison avec les applis généralistes */
+.compare-card { max-width:920px; margin:0 auto; padding:8px 8px; overflow-x:auto; }
+.compare { width:100%; border-collapse:collapse; font-size:16px; }
+.compare th, .compare td { padding:14px 16px; text-align:left; vertical-align:middle; border-bottom:1px solid var(--divider); }
+.compare tbody tr:last-child th, .compare tbody tr:last-child td { border-bottom:0; }
+.compare thead th { font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.compare thead th.us { color:var(--primary); }
+.compare tbody th { font-weight:700; width:38%; }
+.compare td { color:var(--muted); }
+.compare td.us { color:var(--text); font-weight:700; background:var(--primary-container); }
+.compare thead th.us { background:var(--primary-container); border-radius:16px 16px 0 0; }
+.compare .yes { display:inline-flex; color:var(--success); }
+@media (max-width:600px) {
+  .compare { font-size:14px; }
+  .compare th, .compare td { padding:10px 7px; overflow-wrap:normal; word-break:normal; }
+  .compare thead th { font-size:12px; letter-spacing:0; text-transform:none; }
+  .compare thead th.us { white-space:nowrap; }
+  .compare tbody th { width:34%; }
+}
+
+/* Guides : cartes sur l'accueil */
+.guides { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; max-width:1000px; margin:0 auto; }
+.guide { display:flex; flex-direction:column; gap:8px; padding:24px; text-decoration:none; color:var(--text); transition:transform .15s; }
+.guide:hover { transform:translateY(-3px); }
+.guide strong { font-size:19px; line-height:1.3; }
+.guide span { color:var(--muted); font-size:15px; flex:1; }
+.guide em { font-style:normal; font-weight:700; color:var(--primary); font-size:15px; }
+@media (max-width:860px) { .guides { grid-template-columns:1fr; } }
+
+/* Guides : pages */
+.doc h3.family { font-size:15px; text-transform:uppercase; letter-spacing:.05em; color:var(--primary); margin:28px 0 8px; }
+.sign-list { display:grid; gap:12px; }
+.sign-item { display:flex; gap:16px; align-items:flex-start; padding:14px; border:1px solid var(--divider); border-radius:16px; }
+.sign-item .sign-img { flex:0 0 76px; height:76px; display:grid; place-items:center; background:#fff; border-radius:14px; }
+.sign-item .sign-img img { width:62px; height:62px; object-fit:contain; }
+.sign-item h3 { margin:0 0 4px; font-size:17px; }
+.sign-item p { margin:0; font-size:15px; }
+.sign-item p.key { margin-top:6px; color:var(--muted); }
+.guide-cta { margin:36px 0 0; padding:26px; border-radius:20px; background:var(--primary); color:#fff; text-align:center; }
+.doc .guide-cta h2 { margin:0 0 8px; padding:0; border:0; color:#fff; }
+.guide-cta p { margin:0 0 16px; color:rgba(255,255,255,.9); }
+.guide-cta .pill { background:#fff; color:var(--primary); padding:10px 22px; }
+.guide-note { margin:18px 0 0; font-size:13px; color:var(--muted); }
+@media (max-width:600px) {
+  .sign-item { gap:12px; padding:12px; }
+  .sign-item .sign-img { flex-basis:56px; height:56px; border-radius:12px; }
+  .sign-item .sign-img img { width:46px; height:46px; }
+}

@@ -1,0 +1,193 @@
+{
+ "note": "Copie des 20 panneaux incontournables (motomastery-content/signs/signs.json, essentials) pour le guide des panneaux du site. A recopier si leurs textes changent.",
+ "families": {
+  "prescription": "Prescription",
+  "danger": "Danger",
+  "travaux": "Travaux",
+  "scolaire": "Zone scolaire",
+  "indication": "Indication",
+  "panonceaux": "Panonceaux"
+ },
+ "signs": [
+  {
+   "code": "P-10",
+   "family": "prescription",
+   "name": "Arrêt",
+   "meaning": "Arrêt complet obligatoire avant la ligne d'arrêt, ou avant le passage pour piétons ou l'intersection s'il n'y en a pas. Tu repars seulement quand la voie est libre.",
+   "keyPoint": "Pose le pied gauche au sol, garde la première engagée et regarde à gauche, à droite, puis encore à gauche avant de repartir.",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "code": "P-20-1",
+   "family": "prescription",
+   "name": "Cédez le passage",
+   "meaning": "Ralentis et laisse passer les véhicules et les piétons qui ont la priorité. Arrête-toi si c'est nécessaire.",
+   "keyPoint": "",
+   "w": 192,
+   "h": 171
+  },
+  {
+   "code": "P-40-1",
+   "family": "prescription",
+   "name": "Sens interdit",
+   "meaning": "Il est interdit d'entrer dans cette rue ou cette voie : la circulation y va dans l'autre sens.",
+   "keyPoint": "",
+   "w": 191,
+   "h": 192
+  },
+  {
+   "code": "P-70-2",
+   "family": "prescription",
+   "name": "Limite de vitesse",
+   "meaning": "Vitesse maximale permise sur ce tronçon, dans de bonnes conditions. Elle s'applique jusqu'au prochain panneau de limite de vitesse.",
+   "keyPoint": "Sur chaussée mouillée, de nuit ou en groupe, roule en dessous de la limite : elle vaut pour de bonnes conditions.",
+   "w": 145,
+   "h": 192
+  },
+  {
+   "code": "P-80-1",
+   "family": "prescription",
+   "name": "Sens unique",
+   "meaning": "La circulation se fait dans une seule direction, celle de la flèche.",
+   "keyPoint": "",
+   "w": 192,
+   "h": 64
+  },
+  {
+   "code": "P-110-5",
+   "family": "prescription",
+   "name": "Demi-tour interdit",
+   "meaning": "Il est interdit de faire demi-tour à cet endroit.",
+   "keyPoint": "",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "code": "P-110-6",
+   "family": "prescription",
+   "name": "Virage à gauche interdit",
+   "meaning": "Il est interdit de tourner à gauche à cette intersection.",
+   "keyPoint": "",
+   "w": 191,
+   "h": 192
+  },
+  {
+   "code": "P-115-1",
+   "family": "prescription",
+   "name": "Virage à droite interdit au feu rouge",
+   "meaning": "À cette intersection, tu ne peux pas tourner à droite quand le feu est rouge. Attends le feu vert.",
+   "keyPoint": "Ailleurs au Québec, le virage à droite au feu rouge est permis après un arrêt complet, sauf sur l'île de Montréal où il est interdit partout.",
+   "w": 129,
+   "h": 192
+  },
+  {
+   "code": "P-140-1",
+   "family": "prescription",
+   "name": "Dépassement interdit",
+   "meaning": "Il est interdit de dépasser un véhicule, sur la distance couverte par la signalisation.",
+   "keyPoint": "Même une moto qui pourrait se faufiler ne doit pas dépasser : l'interdiction vaut pour tous.",
+   "w": 192,
+   "h": 191
+  },
+  {
+   "code": "P-150-2",
+   "family": "prescription",
+   "name": "Stationnement interdit",
+   "meaning": "Il est interdit de stationner pendant la période indiquée. Tu peux t'arrêter brièvement pour faire monter ou descendre une personne.",
+   "keyPoint": "",
+   "w": 130,
+   "h": 192
+  },
+  {
+   "code": "P-270-2",
+   "family": "prescription",
+   "name": "Passage pour piétons",
+   "meaning": "Indique un passage pour piétons. Tu dois t'arrêter pour laisser traverser un piéton qui s'y engage ou qui montre l'intention de le faire.",
+   "keyPoint": "",
+   "w": 145,
+   "h": 192
+  },
+  {
+   "code": "D-260",
+   "family": "scolaire",
+   "name": "Arrêt d'autobus scolaire plus loin",
+   "meaning": "Un autobus scolaire peut s'arrêter plus loin pour faire monter ou descendre des enfants. Ralentis.",
+   "keyPoint": "Quand les feux rouges d'un autobus scolaire clignotent, tu dois t'arrêter à au moins 5 mètres, dans les deux sens, sauf sur une chaussée séparée par un terre-plein.",
+   "w": 190,
+   "h": 192
+  },
+  {
+   "code": "D-265",
+   "family": "scolaire",
+   "name": "Zone scolaire",
+   "meaning": "Début d'une zone scolaire. Ralentis et respecte la limite de vitesse indiquée, surtout aux heures d'école.",
+   "keyPoint": "Les amendes sont plus élevées dans une zone scolaire pendant les heures de classe.",
+   "w": 192,
+   "h": 182
+  },
+  {
+   "code": "D-50-1",
+   "family": "danger",
+   "name": "Feux de circulation plus loin",
+   "meaning": "Annonce des feux de circulation plus loin, souvent peu visibles. Ralentis et prépare-toi à t'arrêter.",
+   "keyPoint": "",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "code": "D-180-1",
+   "family": "danger",
+   "name": "Passage à niveau plus loin",
+   "meaning": "Une voie ferrée croise la route plus loin. Ralentis, regarde et écoute avant de traverser.",
+   "keyPoint": "À moto, franchis les rails le plus perpendiculairement possible : un rail mouillé est très glissant.",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "code": "D-270-14",
+   "family": "danger",
+   "name": "Orignaux",
+   "meaning": "Des orignaux traversent souvent la route dans ce secteur. Ils sont très difficiles à voir la nuit. Ralentis.",
+   "keyPoint": "Une collision avec un orignal est souvent mortelle à moto : réduis ta vitesse de nuit et balaie les bas-côtés du regard.",
+   "w": 192,
+   "h": 191
+  },
+  {
+   "code": "D-310-2",
+   "family": "danger",
+   "name": "Chaussée glissante pour les motos",
+   "meaning": "La surface peut faire perdre l'adhérence aux motos (rainures, joints, gravier). Ralentis et redresse la moto.",
+   "keyPoint": "Évite de freiner ou d'accélérer fort sur ce secteur : roule droit, en douceur, la moto bien verticale.",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "code": "D-360",
+   "family": "danger",
+   "name": "Chaussée cahoteuse",
+   "meaning": "La chaussée est déformée (bosses, creux) plus loin. Ralentis.",
+   "keyPoint": "Soulève-toi légèrement des repose-pieds et garde les bras souples pour absorber les chocs.",
+   "w": 192,
+   "h": 191
+  },
+  {
+   "code": "T-10",
+   "family": "travaux",
+   "name": "Signaleur routier",
+   "meaning": "Une personne dirige la circulation dans la zone de travaux. Tu dois suivre ses signaux : arrête-toi devant Arrêt, avance lentement devant Lentement.",
+   "keyPoint": "Arrête-toi bien avant le signaleur et attends son signal clair pour repartir.",
+   "w": 192,
+   "h": 192
+  },
+  {
+   "code": "T-50-1",
+   "family": "travaux",
+   "name": "Zone de travaux",
+   "meaning": "Des travailleurs sont sur la route ou tout près. Ralentis, respecte la vitesse indiquée et suis la signalisation temporaire.",
+   "keyPoint": "Les amendes sont doublées dans une zone de travaux. À moto, méfie-toi du gravier, des plaques d'acier et des joints de chaussée.",
+   "w": 192,
+   "h": 192
+  }
+ ]
+}

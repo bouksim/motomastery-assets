@@ -21,6 +21,22 @@ const contact = "support@motomastery.app";
 const siteUrl = "https://motomastery.app";
 const year = new Date().getFullYear();
 
+// Mesure d'audience sans cookies (Cloudflare Web Analytics) : jeton du site
+// (tableau de bord Cloudflare > Web Analytics). Vide = aucune mesure.
+const analyticsToken = "";
+
+// Fiches des stores (#6) : passer à true le jour où la fiche est publique ;
+// les badges deviennent alors des liens, avec la source de la visite
+// (utm_* pour Google Play, ct pour l'App Store) pour mesurer les installations venues du site.
+const stores = {
+  play: { live: false, url: "https://play.google.com/store/apps/details?id=com.motomastery.app" },
+  appStore: { live: false, url: "https://apps.apple.com/ca/app/id6838980916" },
+};
+const storeLink = (store, placement) =>
+  store === "play"
+    ? `${stores.play.url}&referrer=${encodeURIComponent(`utm_source=motomastery.app&utm_medium=site&utm_campaign=${placement}`)}`
+    : `${stores.appStore.url}?ct=site-${placement}`;
+
 // Version des fichiers partagés (empreinte du contenu) : un navigateur ne
 // garde pas l'ancien style en cache après une mise à jour du site
 const version = (name) =>
@@ -99,14 +115,14 @@ const timer = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" strok
 const t = {
   fr: {
     privacy: "Confidentialité", del: "Supprimer mon compte", route: "Le parcours", tryIt: "Une question",
-    signs: "Panneaux", premium: "Premium", faq: "Questions", cta: "Obtenir l'app",
+    signs: "Panneaux", premium: "Premium", faq: "Questions", cta: "Obtenir l'app", guidesH: "Guides",
     about: "Prépare l'examen théorique du permis moto au Québec : cours, panneaux et examens blancs.",
     legalH: "Légal", contactH: "Contact", privacyFull: "Politique de confidentialité", terms: "Conditions de vente",
     disclaimer: "MotoMastery est une application indépendante, non affiliée à la Société de l'assurance automobile du Québec (SAAQ) ni à aucun organisme gouvernemental.",
   },
   en: {
     privacy: "Privacy", del: "Delete my account", route: "The route", tryIt: "Try a question",
-    signs: "Road signs", premium: "Premium", faq: "Questions", cta: "Get the app",
+    signs: "Road signs", premium: "Premium", faq: "Questions", cta: "Get the app", guidesH: "Guides",
     about: "Get ready for Quebec's motorcycle knowledge test: lessons, road signs and mock exams.",
     legalH: "Legal", contactH: "Contact", privacyFull: "Privacy policy", terms: "Terms of sale",
     disclaimer: "MotoMastery is an independent app, not affiliated with the Société de l'assurance automobile du Québec (SAAQ) or any government agency.",
@@ -158,12 +174,15 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
   const other = switchTo
     ? `<a class="lang" href="${switchTo}" hreflang="${lang === "fr" ? "en" : "fr"}">${lang === "fr" ? "EN" : "FR"}</a>`
     : "";
-  // Paire FR/EN de la page : la version anglaise est toujours « <fr>/en/ »
-  const frPath = canonical.replace(/en\/$/, "");
-  const alternates = `<link rel="alternate" hreflang="fr-CA" href="${siteUrl}/${frPath}">
+  // Paire FR/EN de la page : la version anglaise est toujours « <fr>/en/ » ;
+  // une page sans switchTo (les guides) n'existe qu'en français
+  const frPath = switchTo ? canonical.replace(/en\/$/, "") : canonical;
+  const alternates = switchTo
+    ? `<link rel="alternate" hreflang="fr-CA" href="${siteUrl}/${frPath}">
 <link rel="alternate" hreflang="en-CA" href="${siteUrl}/${frPath}en/">
-<link rel="alternate" hreflang="x-default" href="${siteUrl}/${frPath}">`;
-  pages.push(frPath);
+<link rel="alternate" hreflang="x-default" href="${siteUrl}/${frPath}">`
+    : "";
+  pages.push({ fr: frPath, en: Boolean(switchTo) });
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -173,21 +192,21 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <meta name="description" content="${escape(description)}">
 <meta name="theme-color" content="#2979ff">
 <link rel="canonical" href="${siteUrl}/${canonical}">
-${alternates}
-<link rel="icon" type="image/png" sizes="32x32" href="${root}site/favicon-32.png">
+${alternates ? alternates + "\n" : ""}<link rel="icon" type="image/png" sizes="32x32" href="${root}site/favicon-32.png">
 <link rel="apple-touch-icon" href="${root}site/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MotoMastery">
 <meta property="og:locale" content="${lang === "fr" ? "fr_CA" : "en_CA"}">
-<meta property="og:locale:alternate" content="${lang === "fr" ? "en_CA" : "fr_CA"}">
-<meta property="og:title" content="${escape(title)}">
+${switchTo ? `<meta property="og:locale:alternate" content="${lang === "fr" ? "en_CA" : "fr_CA"}">
+` : ""}<meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${siteUrl}/${canonical}">
 <meta property="og:image" content="${siteUrl}/site/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="${root}site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}site/style.css?v=${version("style.css")}">
-${isHome ? jsonLd(lang, title, description, canonical) : ""}</head>
+${isHome ? jsonLd(lang, title, description, canonical) : ""}${analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>
+` : ""}</head>
 <body>
 <header class="nav${isHome ? " home" : ""}">
   <div class="wrap">
@@ -218,6 +237,12 @@ ${body}
       </ul>
     </div>
     <div>
+      <h4>${L.guidesH}</h4>
+      <ul>
+        ${guides.map((g) => `<li><a href="${root}guides/${g.slug}/">${g.short}${lang === "fr" ? "" : " (FR)"}</a></li>`).join("\n        ")}
+      </ul>
+    </div>
+    <div>
       <h4>${L.contactH}</h4>
       <ul><li><a href="mailto:${contact}">${contact}</a></li></ul>
     </div>
@@ -245,6 +270,122 @@ function write(rel, html) {
 }
 
 const read = (name) => fs.readFileSync(path.join(legalDir, name), "utf8");
+
+// Guides (#S5) : pages en français seulement, pour la recherche Google.
+// Textes à nous (règle SAAQ : jamais de reprise des guides officiels) ; les
+// faits viennent du module « Réglementation et examen SAAQ » de l'app et des
+// pages de la SAAQ sur l'examen et le rendez-vous.
+const cta = (root, h, p) => `
+<div class="guide-cta">
+  <h2>${h}</h2>
+  <p>${p}</p>
+  <a class="pill" href="${root}#telecharger">Obtenir l'app</a>
+</div>
+<p class="guide-note">MotoMastery est une application indépendante, non affiliée à la SAAQ. Pour les règles officielles et les démarches à jour, consulte <a href="https://saaq.gouv.qc.ca/" rel="noopener">saaq.gouv.qc.ca</a>.</p>`;
+
+const essentials = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "essentials.json"), "utf8"));
+const signCard = (s, root) => `<div class="sign-item">
+  <span class="sign-img"><img src="${root}site/signs/${s.code}.webp" alt="" width="${s.w}" height="${s.h}" loading="lazy"></span>
+  <div><h3>${escape(s.name)}</h3><p>${escape(s.meaning)}</p>${s.keyPoint ? `<p class="key"><strong>À moto :</strong> ${escape(s.keyPoint)}</p>` : ""}</div>
+</div>`;
+
+const guides = [
+  {
+    slug: "permis-moto-quebec",
+    short: "Les étapes du permis moto",
+    h1: "Permis moto au Québec : les étapes, du 6R au 6A",
+    teaser: "Examen théorique, cours, circuit fermé, route : l'ordre des étapes et les règles de l'apprentissage.",
+    title: "Permis moto au Québec : les étapes, du 6R au 6A – MotoMastery",
+    description: "Les étapes pour obtenir le permis moto au Québec : examen théorique, permis d'apprenti 6R, cours de 32 heures, examens pratiques et règles de l'apprentissage.",
+    body: (root) => `
+<p>Au Québec, conduire une moto demande le <strong>permis de classe 6A</strong>. Il existe aussi des classes plus restreintes (6B et 6C), mais c'est la 6A que vise la plupart des futurs motocyclistes. On l'obtient en plusieurs étapes, encadrées par la SAAQ.</p>
+<h2>Les étapes, dans l'ordre</h2>
+<ol class="steps">
+  <li><strong>Dès 16 ans : test visuel et examen théorique.</strong> Une fois l'examen réussi, tu reçois le <strong>permis d'apprenti conducteur 6R</strong>. Il sert seulement à suivre le cours et à passer les examens : il ne permet jamais de rouler seul.</li>
+  <li><strong>Le cours de conduite moto.</strong> 32 heures dans une école reconnue, en trois parties : en classe, en circuit fermé, puis sur la route.</li>
+  <li><strong>L'examen pratique en circuit fermé</strong>, au moins 1 mois après l'obtention du 6R. Réussi, il donne le <strong>permis d'apprenti conducteur 6A</strong> et l'accès à la route.</li>
+  <li><strong>L'examen pratique sur route</strong>, après au moins 11 mois d'apprentissage. C'est lui qui ouvre le permis de classe 6A (ou 6B, 6C).</li>
+</ol>
+<h2>Pendant l'apprentissage</h2>
+<ul>
+  <li><strong>Pas de moto entre minuit et 5 h</strong> avec le permis d'apprenti 6A.</li>
+  <li><strong>Aucun passager.</strong></li>
+  <li><strong>Zéro alcool et zéro drogue.</strong></li>
+  <li><strong>4 points d'inaptitude</strong> suffisent pour perdre le permis.</li>
+</ul>
+<p>Si tu n'as pas déjà un permis de voiture (classe 5), tu passes ensuite <strong>24 mois avec un permis probatoire</strong> : toujours zéro alcool, zéro drogue et une limite de 4 points.</p>
+<h2>Par où commencer ?</h2>
+<p>Tout part de l'examen théorique : c'est lui qui donne le 6R et ouvre l'accès au cours. Notre guide <a href="../examen-theorique-moto/">Examen théorique moto : bien s'y préparer</a> explique ce qu'il couvre et comment le réussir.</p>
+${cta(root, "Prépare ton examen théorique", "12 modules de cours pensés pour la moto, 204 panneaux et des examens blancs. Gratuit, sans pub, sans créer de compte pour commencer.")}`,
+  },
+  {
+    slug: "examen-theorique-moto",
+    short: "L'examen théorique moto",
+    h1: "Examen théorique moto au Québec : bien s'y préparer",
+    teaser: "Ce que couvre l'examen, comment il se déroule et une méthode en trois étapes pour le réussir.",
+    title: "Examen théorique moto au Québec : bien s'y préparer – MotoMastery",
+    description: "Ce que couvre l'examen théorique du permis moto au Québec, comment il se déroule, les pièges fréquents et une méthode en 3 étapes pour le réussir.",
+    body: (root) => `
+<p>L'examen théorique est la première étape du permis moto au Québec. Réussi, il te donne le <strong>permis d'apprenti conducteur 6R</strong>, qui ouvre l'accès au cours de conduite et aux examens pratiques (voir <a href="../permis-moto-quebec/">les étapes du permis moto</a>).</p>
+<h2>Ce que couvre l'examen</h2>
+<ul>
+  <li><strong>Le Code de la sécurité routière</strong> : règles de circulation, priorités, alcool, drogues et points d'inaptitude, règles propres aux motocyclistes.</li>
+  <li><strong>La signalisation</strong> : panneaux, feux de circulation et marquage de la chaussée (voir <a href="../panneaux-signalisation-quebec/">les panneaux à connaître</a>).</li>
+  <li><strong>Les techniques de conduite d'une moto</strong> : équipement, maniement, freinage, trajectoires, conduite par mauvais temps et situations d'urgence.</li>
+</ul>
+<h2>Comment ça se passe</h2>
+<ul>
+  <li>L'examen se passe dans un centre de services de la SAAQ, <strong>sur rendez-vous</strong>, après un <strong>test visuel</strong>.</li>
+  <li>Compte <strong>environ une heure</strong> pour la partie théorique.</li>
+  <li>En cas d'échec, il faut attendre <strong>28 jours</strong> avant de le reprendre : mieux vaut arriver prêt du premier coup.</li>
+</ul>
+<p>Pour les frais, les pièces à apporter et la prise de rendez-vous, consulte le site de la SAAQ : ces détails peuvent changer.</p>
+<h2>Une méthode en trois étapes</h2>
+<ol class="steps">
+  <li><strong>Apprendre.</strong> Lis la théorie thème par thème plutôt qu'en vrac : équipement, maniement, circulation, autoroute, règles et signalisation.</li>
+  <li><strong>Vérifier.</strong> Après chaque thème, fais un quiz. Reviens sur tes erreurs jusqu'à les réussir deux fois de suite.</li>
+  <li><strong>S'entraîner.</strong> Passe des examens blancs chronométrés, différents à chaque fois, jusqu'à les réussir régulièrement avec de la marge.</li>
+</ol>
+<h2>Les pièges fréquents</h2>
+<ul>
+  <li><strong>Apprendre des réponses par cœur</strong> sans comprendre : le jour de l'examen, les questions ne sont pas formulées comme dans tes exercices.</li>
+  <li><strong>Confondre des panneaux qui se ressemblent</strong>, par exemple l'arrêt et le panneau du signaleur routier.</li>
+  <li><strong>Oublier les règles de l'apprenti</strong> : aucun passager, zéro alcool, pas de moto la nuit.</li>
+  <li><strong>Négliger les techniques propres à la moto</strong>, comme le contre-braquage : au-delà d'environ 25 km/h, pousser la poignée gauche incline la moto vers la gauche.</li>
+</ul>
+${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explication à chaque question et des examens blancs chronométrés. Commence gratuitement, sans créer de compte.")}`,
+  },
+  {
+    slug: "panneaux-signalisation-quebec",
+    short: "Les panneaux à connaître",
+    h1: "Panneaux de signalisation du Québec : ceux à connaître à moto",
+    teaser: "Les 6 familles de panneaux et les 20 incontournables, avec ce qu'il faut retenir à moto.",
+    title: "Panneaux de signalisation du Québec : les 20 à connaître à moto – MotoMastery",
+    description: "Les familles de panneaux de signalisation du Québec et 20 panneaux incontournables pour l'examen moto : ce qu'ils signifient et ce qu'il faut retenir à moto.",
+    body: (root) => `
+<p>La signalisation est l'un des grands thèmes de l'examen théorique. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà beaucoup de choses, avant même de lire son contenu.</p>
+<h2>Les 6 familles de panneaux</h2>
+<ul>
+  <li><strong>Prescription</strong> : ce qui est obligatoire ou interdit (arrêt, vitesse, sens interdit, stationnement). Le rouge signale une interdiction.</li>
+  <li><strong>Danger</strong> : en losange jaune, ils annoncent un danger plus loin (virage, chaussée glissante, animaux).</li>
+  <li><strong>Travaux</strong> : en orange, ils signalent un chantier et ses consignes temporaires.</li>
+  <li><strong>Zone scolaire</strong> : ils annoncent une école ou un arrêt d'autobus scolaire ; redouble de prudence.</li>
+  <li><strong>Indication</strong> : directions, distances et services.</li>
+  <li><strong>Panonceaux</strong> : de petits panneaux placés sous un autre pour le préciser (distance, heures, direction).</li>
+</ul>
+<h2>Les 20 incontournables</h2>
+${Object.entries(essentials.families).map(([id, title]) => {
+  const list = essentials.signs.filter((x) => x.family === id);
+  return list.length ? `<h3 class="family">${title}</h3>
+<div class="sign-list">
+${list.map((x) => signCard(x, root)).join("\n")}
+</div>` : "";
+}).join("\n")}
+${cta(root, "Les 204 panneaux dans ta poche", "Le répertoire complet, des cartes-éclair et 408 questions de panneaux : les panneaux ratés reviennent jusqu'à ce que tu les saches.")}`,
+  },
+];
+
+// (pages des guides écrites avant l'accueil, plus bas)
 
 // Politique de confidentialité
 write("privacy/index.html", page({
@@ -354,22 +495,34 @@ write("delete-account/en/index.html", page({
   canonical: "delete-account/en/",
 }));
 
+for (const g of guides) {
+  write(`guides/${g.slug}/index.html`, page({
+    lang: "fr",
+    title: g.title,
+    description: g.description,
+    body: legal("Guide MotoMastery", g.h1, g.body("../../")),
+    root: "../../",
+    canonical: `guides/${g.slug}/`,
+  }));
+}
+
 // Accueil (cours et examens en français ; interface en français et en anglais).
 // Textes repris de la fiche Play Store (motomastery/store/play-listing.md).
 const home = {
   fr: {
     title: "MotoMastery – Prépare ton permis moto au Québec",
     description: "Cours complets, 204 panneaux et examens blancs pour le test théorique du permis moto au Québec. Sans pub, sans abonnement.",
-    hello: "Permis moto · Québec",
+    hello: "100 % moto · Québec",
     h1: "Ton permis moto, bien préparé.",
-    lead: "Cours complets, panneaux et examens blancs pour le test théorique moto du Québec.",
-    promises: [["Sans pub", "noads", true], ["Sans abonnement", "card"], ["Essai sans compte", "user"]],
+    lead: "L'app pensée pour la moto, pas pour l'auto : cours complets, panneaux et examens blancs pour l'examen théorique du Québec.",
+    promises: [["Sans pub", "noads", true], ["Premium 12,99 $ à vie", "card"], ["Essai sans compte", "user"]],
     // Badges officiels : à rendre cliquables (lien vers la fiche) une fois l'app publiée
     badges: [
       ["google-play-fr.png", "Disponible sur Google Play", 646, 192],
       ["app-store-fr.svg", "Télécharger dans l'App Store", 127, 40],
     ],
     soon: "Bientôt sur Google Play et l'App Store",
+    soonIos: "Bientôt sur l'App Store",
     heroAlt: "Écran d'accueil de MotoMastery",
     stats: [["12", "modules"], ["109", "leçons illustrées"], ["204", "panneaux"], ["0", "publicité"]],
     motoLabel: "Pensée pour la moto",
@@ -380,6 +533,21 @@ const home = {
       ["refresh", "amber", "Révise ce qui compte", "Chaque jour, 10 questions choisies parmi tes erreurs."],
       ["user", "green", "Essaie sans compte", "Commence tout de suite ; crée ton compte plus tard pour garder ta progression."],
     ],
+    compareLabel: "Pourquoi MotoMastery",
+    compareH: "Pas une appli d'auto de plus",
+    compareSub: "La plupart des applis de préparation à l'examen de la SAAQ visent le permis auto. MotoMastery est pensée pour la moto.",
+    compareCols: ["MotoMastery", "Applis SAAQ généralistes"],
+    compare: [
+      ["Contenu pensé pour la moto", true, "Surtout l'auto"],
+      ["Des cours, pas seulement des questions", "12 modules, 109 leçons", "Surtout des banques de questions"],
+      ["Une explication à chaque question", true, "Variable"],
+      ["Publicité", "Aucune", "Souvent"],
+      ["Prix", "Gratuit, Premium 12,99 $ à vie", "Parfois un abonnement à la semaine ou au mois"],
+    ],
+    guidesLabel: "Guides gratuits",
+    guidesH: "Tout savoir avant l'examen",
+    guidesSub: "Les étapes du permis, l'examen théorique et les panneaux à connaître, expliqués simplement.",
+    guidesMore: "Lire le guide",
     routeLabel: "Le parcours",
     routeH: "Trois étapes jusqu'à l'examen",
     routeSub: "Apprends, vérifie ce que tu sais, puis entraîne-toi dans les conditions de l'examen.",
@@ -476,15 +644,16 @@ const home = {
   en: {
     title: "MotoMastery – Get your Quebec motorcycle licence",
     description: "Complete lessons, 204 road signs and mock exams for Quebec's motorcycle knowledge test. No ads, no subscription. Lessons and exams in French.",
-    hello: "Motorcycle licence · Quebec",
+    hello: "100% motorcycle · Quebec",
     h1: "Your motorcycle licence, well prepared.",
-    lead: "Complete lessons, road signs and mock exams for Quebec's motorcycle knowledge test. Lessons and exams are in French.",
-    promises: [["No ads", "noads", true], ["No subscription", "card"], ["Try without an account", "user"]],
+    lead: "The app made for motorcycles, not cars: complete lessons, road signs and mock exams for Quebec's knowledge test. Lessons and exams are in French.",
+    promises: [["No ads", "noads", true], ["Premium $12.99 for life", "card"], ["Try without an account", "user"]],
     badges: [
       ["google-play-en.png", "Get it on Google Play", 564, 168],
       ["app-store-en.svg", "Download on the App Store", 120, 40],
     ],
     soon: "Coming soon to Google Play and the App Store",
+    soonIos: "Coming soon to the App Store",
     heroAlt: "MotoMastery home screen",
     stats: [["12", "modules"], ["109", "illustrated lessons"], ["204", "road signs"], ["0", "ads"]],
     motoLabel: "Made for motorcycles",
@@ -495,6 +664,21 @@ const home = {
       ["refresh", "amber", "Review what matters", "Every day, 10 questions picked from your mistakes."],
       ["user", "green", "Try without an account", "Start right away; create your account later to keep your progress."],
     ],
+    compareLabel: "Why MotoMastery",
+    compareH: "Not just another car app",
+    compareSub: "Most SAAQ exam prep apps target the car licence. MotoMastery is made for motorcycles.",
+    compareCols: ["MotoMastery", "General SAAQ apps"],
+    compare: [
+      ["Content made for motorcycles", true, "Mostly cars"],
+      ["Lessons, not just questions", "12 modules, 109 lessons", "Mostly question banks"],
+      ["An explanation for every question", true, "Varies"],
+      ["Ads", "None", "Often"],
+      ["Price", "Free, Premium $12.99 for life", "Sometimes a weekly or monthly subscription"],
+    ],
+    guidesLabel: "Free guides",
+    guidesH: "Know it all before the test",
+    guidesSub: "The licence steps, the knowledge test and the road signs to know, explained simply (in French).",
+    guidesMore: "Read the guide (French)",
     routeLabel: "The route",
     routeH: "Three stages to the test",
     routeSub: "Learn, check what you know, then practise in real exam conditions.",
@@ -606,8 +790,16 @@ const segments = (on, total) =>
 const row = ([ic, color, h, d]) =>
   `<div class="row"><span class="tile${color ? " " + color : ""}">${icons[ic]}</span><div><strong>${h}</strong><span>${d}</span></div></div>`;
 
-const badges = (H, root) =>
-  `<div class="badges">${H.badges.map(([f, alt, w, h]) => `<img src="${root}site/${f}" alt="${alt}" width="${w}" height="${h}">`).join("")}</div>`;
+// Badge Google Play puis App Store : lien vers la fiche une fois publique
+const badges = (H, root, placement) =>
+  `<div class="badges">${H.badges.map(([f, alt, w, h], i) => {
+    const store = i === 0 ? "play" : "appStore";
+    const img = `<img src="${root}site/${f}" alt="${alt}" width="${w}" height="${h}">`;
+    return stores[store].live ? `<a href="${storeLink(store, placement)}" rel="noopener">${img}</a>` : img;
+  }).join("")}</div>`;
+// « Bientôt… » tant qu'une fiche n'est pas publique
+const soonText = (H) =>
+  stores.play.live && stores.appStore.live ? "" : stores.play.live ? H.soonIos : H.soon;
 
 function step(H, s, i, root) {
   const n = H.steps.length;
@@ -649,14 +841,14 @@ function homeBody(lang, root) {
       <ul class="promises">
         ${H.promises.map(([s, ic, gold]) => `<li${gold ? ' class="gold"' : ""}>${promiseIcons[ic]}${s}</li>`).join("")}
       </ul>
-      <div class="stores">${badges(H, root)}
-        <p class="soon-line">${H.soon}</p></div>
+      <div class="stores">${badges(H, root, "hero")}
+        ${soonText(H) ? `<p class="soon-line">${soonText(H)}</p>` : ""}</div>
     </div>
     <div class="visual">
       <div class="signs" aria-hidden="true">
         <div class="sign s1"><img src="${root}site/signs/P-70-2.webp" alt="" width="145" height="192"></div>
         <div class="sign s2"><img src="${root}site/signs/D-310-2.webp" alt="" width="192" height="192"></div>
-        <div class="sign s3"><img src="${root}site/signs/P-10.webp" alt="" width="191" height="192"></div>
+        <div class="sign s3"><img src="${root}site/signs/P-10.webp" alt="" width="192" height="192"></div>
       </div>
       <div class="phone"><img src="${root}site/01-accueil.webp" alt="${H.heroAlt}" width="540" height="1054" fetchpriority="high"></div>
     </div>
@@ -678,6 +870,24 @@ function homeBody(lang, root) {
     </div>
     <div class="moto">
       ${H.moto.map(([ic, color, h, d]) => `<div class="card"><span class="tile${color ? " " + color : ""}">${icons[ic]}</span><div><strong>${h}</strong><span class="t">${d}</span></div></div>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+
+<section id="pourquoi">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">${H.compareLabel}</span>
+      <h2>${H.compareH}</h2>
+      <p>${H.compareSub}</p>
+    </div>
+    <div class="card compare-card">
+      <table class="compare">
+        <thead><tr><td></td><th scope="col" class="us">${H.compareCols[0]}</th><th scope="col">${H.compareCols[1]}</th></tr></thead>
+        <tbody>
+          ${H.compare.map(([label, us, them]) => `<tr><th scope="row">${label}</th><td class="us">${us === true ? `<span class="yes" role="img" aria-label="${lang === "fr" ? "Oui" : "Yes"}">${icons.check}</span>` : us}</td><td>${them}</td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -756,6 +966,19 @@ function homeBody(lang, root) {
   </div>
 </div>
 
+<section id="guides">
+  <div class="wrap">
+    <div class="head">
+      <span class="label">${H.guidesLabel}</span>
+      <h2>${H.guidesH}</h2>
+      <p>${H.guidesSub}</p>
+    </div>
+    <div class="guides">
+      ${guides.map((g) => `<a class="card guide" href="${root}guides/${g.slug}/"><strong>${g.h1}</strong><span>${g.teaser}</span><em>${H.guidesMore} →</em></a>`).join("\n      ")}
+    </div>
+  </div>
+</section>
+
 <section id="faq">
   <div class="wrap">
     <div class="head">
@@ -773,8 +996,8 @@ function homeBody(lang, root) {
     <img class="final-logo" src="${root}site/logo-white.webp" alt="" width="334" height="154">
     <h2>${H.finalH}</h2>
     <p>${H.finalP}</p>
-    ${badges(H, root)}
-    <p class="soon-line">${H.finalSoon}</p>
+    ${badges(H, root, "final")}
+    ${soonText(H) ? `<p class="soon-line">${stores.play.live ? H.soonIos : H.finalSoon}</p>` : ""}
   </div>
 </section>
 `;
@@ -810,10 +1033,14 @@ const sitemapEntry = (loc, fr) => `  <url>
     <xhtml:link rel="alternate" hreflang="en-CA" href="${siteUrl}/${fr}en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/${fr}"/>
   </url>`;
-const frPages = [...new Set(pages)];
+const frPages = [...new Map(pages.map((x) => [x.fr, x])).values()];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${frPages.flatMap((fr) => [sitemapEntry(fr, fr), sitemapEntry(`${fr}en/`, fr)]).join("\n")}
+${frPages.flatMap(({ fr, en }) => en
+  ? [sitemapEntry(fr, fr), sitemapEntry(`${fr}en/`, fr)]
+  : [`  <url>
+    <loc>${siteUrl}/${fr}</loc>
+  </url>`]).join("\n")}
 </urlset>
 `);
 write("robots.txt", `User-agent: *

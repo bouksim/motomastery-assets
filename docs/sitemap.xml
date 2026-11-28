@@ -37,6 +37,15 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/delete-account/"/>
   </url>
   <url>
+    <loc>https://motomastery.app/guides/permis-moto-quebec/</loc>
+  </url>
+  <url>
+    <loc>https://motomastery.app/guides/examen-theorique-moto/</loc>
+  </url>
+  <url>
+    <loc>https://motomastery.app/guides/panneaux-signalisation-quebec/</loc>
+  </url>
+  <url>
     <loc>https://motomastery.app/</loc>
     <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/"/>
     <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/en/"/>
