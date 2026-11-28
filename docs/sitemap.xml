@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://motomastery.app/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/privacy/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/privacy/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/privacy/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/privacy/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/privacy/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/privacy/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/terms/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/terms/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/terms/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/terms/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/terms/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/terms/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/terms/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/terms/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/delete-account/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/delete-account/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/delete-account/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/delete-account/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/delete-account/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/delete-account/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/delete-account/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/delete-account/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/"/>
+  </url>
+  <url>
+    <loc>https://motomastery.app/en/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="https://motomastery.app/"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="https://motomastery.app/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://motomastery.app/"/>
+  </url>
+</urlset>

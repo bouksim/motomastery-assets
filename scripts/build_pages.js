@@ -113,6 +113,41 @@ const t = {
   },
 };
 
+// Pages écrites (chemin de la version française), pour le sitemap
+const pages = [];
+
+// Données structurées de l'accueil (schema.org) : l'application, son éditeur
+// et le prix de départ (gratuit, Premium en achat intégré)
+function jsonLd(lang, title, description, canonical) {
+  const data = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${siteUrl}/#org`,
+        name: "Mastery Software",
+        url: `${siteUrl}/`,
+        logo: `${siteUrl}/site/icon-192.png`,
+        email: contact,
+      },
+      {
+        "@type": "MobileApplication",
+        name: "MotoMastery",
+        url: `${siteUrl}/${canonical}`,
+        description,
+        inLanguage: "fr-CA",
+        operatingSystem: "Android, iOS",
+        applicationCategory: "EducationalApplication",
+        image: `${siteUrl}/site/og.png`,
+        publisher: { "@id": `${siteUrl}/#org` },
+        offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
+      },
+    ],
+  };
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>
+`;
+}
+
 // Tout le style est dans docs/site/style.css, partagé par les pages.
 // root : chemin relatif vers docs/ ; switchTo : lien vers l'autre langue ;
 // script : fichier de docs/site/ à charger en fin de page ; isHome : barre
@@ -123,6 +158,12 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
   const other = switchTo
     ? `<a class="lang" href="${switchTo}" hreflang="${lang === "fr" ? "en" : "fr"}">${lang === "fr" ? "EN" : "FR"}</a>`
     : "";
+  // Paire FR/EN de la page : la version anglaise est toujours « <fr>/en/ »
+  const frPath = canonical.replace(/en\/$/, "");
+  const alternates = `<link rel="alternate" hreflang="fr-CA" href="${siteUrl}/${frPath}">
+<link rel="alternate" hreflang="en-CA" href="${siteUrl}/${frPath}en/">
+<link rel="alternate" hreflang="x-default" href="${siteUrl}/${frPath}">`;
+  pages.push(frPath);
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -132,10 +173,13 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <meta name="description" content="${escape(description)}">
 <meta name="theme-color" content="#2979ff">
 <link rel="canonical" href="${siteUrl}/${canonical}">
+${alternates}
 <link rel="icon" type="image/png" sizes="32x32" href="${root}site/favicon-32.png">
 <link rel="apple-touch-icon" href="${root}site/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MotoMastery">
+<meta property="og:locale" content="${lang === "fr" ? "fr_CA" : "en_CA"}">
+<meta property="og:locale:alternate" content="${lang === "fr" ? "en_CA" : "fr_CA"}">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${siteUrl}/${canonical}">
@@ -145,7 +189,7 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${root}site/style.css?v=${version("style.css")}">
-</head>
+${isHome ? jsonLd(lang, title, description, canonical) : ""}</head>
 <body>
 <header class="nav${isHome ? " home" : ""}">
   <div class="wrap">
@@ -752,6 +796,25 @@ write("en/index.html", page({
   script: "quiz.js",
   isHome: true,
 }));
+
+// Plan du site (chaque page avec sa version anglaise) et robots.txt
+const sitemapEntry = (loc, fr) => `  <url>
+    <loc>${siteUrl}/${loc}</loc>
+    <xhtml:link rel="alternate" hreflang="fr-CA" href="${siteUrl}/${fr}"/>
+    <xhtml:link rel="alternate" hreflang="en-CA" href="${siteUrl}/${fr}en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/${fr}"/>
+  </url>`;
+const frPages = [...new Set(pages)];
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${frPages.flatMap((fr) => [sitemapEntry(fr, fr), sitemapEntry(`${fr}en/`, fr)]).join("\n")}
+</urlset>
+`);
+write("robots.txt", `User-agent: *
+Allow: /
+
+Sitemap: ${siteUrl}/sitemap.xml
+`);
 
 // Pas de traitement Jekyll : les fichiers sont servis tels quels
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
