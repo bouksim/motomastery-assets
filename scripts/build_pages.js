@@ -139,11 +139,12 @@ function jsonLd(lang, title, description, canonical) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
-        "@id": `${siteUrl}/#org`,
-        name: "Mastery Software",
+        // Éditeur : entreprise individuelle de Driss Bouksim (pas de nom
+        // d'entreprise tant qu'il n'y a pas de société incorporée)
+        "@type": "Person",
+        "@id": `${siteUrl}/#publisher`,
+        name: "Driss Bouksim",
         url: `${siteUrl}/`,
-        logo: `${siteUrl}/site/icon-192.png`,
         email: contact,
       },
       {
@@ -155,7 +156,7 @@ function jsonLd(lang, title, description, canonical) {
         operatingSystem: "Android, iOS",
         applicationCategory: "EducationalApplication",
         image: `${siteUrl}/site/og.png`,
-        publisher: { "@id": `${siteUrl}/#org` },
+        publisher: { "@id": `${siteUrl}/#publisher` },
         offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
       },
     ],
@@ -246,7 +247,7 @@ ${body}
       <h4>${L.contactH}</h4>
       <ul><li><a href="mailto:${contact}">${contact}</a></li></ul>
     </div>
-    <p class="legal">© ${year} Mastery Software · ${L.disclaimer}</p>
+    <p class="legal">© ${year} Driss Bouksim · ${L.disclaimer}</p>
   </div>
 </footer>
 ${script ? `<script src="${root}site/${script}?v=${version(script)}" defer></script>
