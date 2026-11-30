@@ -17,7 +17,11 @@ if (!legalDir) {
   process.exit(1);
 }
 const docs = path.join(__dirname, "..", "docs");
+// Aide aux utilisateurs (problème dans l'app, achat, compte)
 const contact = "support@motomastery.app";
+// Moto-écoles, partenariats, presse : adresse de l'éditeur (aussi celle du
+// profil de développeur Google Play)
+const partners = "contact@motomastery.app";
 const siteUrl = "https://motomastery.app";
 const year = new Date().getFullYear();
 
@@ -118,6 +122,7 @@ const t = {
     signs: "Panneaux", premium: "Premium", faq: "Questions", cta: "Obtenir l'app", guidesH: "Guides",
     about: "Prépare l'examen théorique du permis moto au Québec : cours, panneaux et examens blancs.",
     legalH: "Légal", contactH: "Contact", privacyFull: "Politique de confidentialité", terms: "Conditions de vente",
+    helpLabel: "Aide :", partnersLabel: "Moto-écoles et partenariats :",
     disclaimer: "MotoMastery est une application indépendante, non affiliée à la Société de l'assurance automobile du Québec (SAAQ) ni à aucun organisme gouvernemental.",
   },
   en: {
@@ -125,6 +130,7 @@ const t = {
     signs: "Road signs", premium: "Premium", faq: "Questions", cta: "Get the app", guidesH: "Guides",
     about: "Get ready for Quebec's motorcycle knowledge test: lessons, road signs and mock exams.",
     legalH: "Legal", contactH: "Contact", privacyFull: "Privacy policy", terms: "Terms of sale",
+    helpLabel: "Help:", partnersLabel: "Riding schools and partnerships:",
     disclaimer: "MotoMastery is an independent app, not affiliated with the Société de l'assurance automobile du Québec (SAAQ) or any government agency.",
   },
 };
@@ -145,7 +151,7 @@ function jsonLd(lang, title, description, canonical) {
         "@id": `${siteUrl}/#publisher`,
         name: "Driss Bouksim",
         url: `${siteUrl}/`,
-        email: contact,
+        email: partners,
       },
       {
         "@type": "MobileApplication",
@@ -245,7 +251,10 @@ ${body}
     </div>
     <div>
       <h4>${L.contactH}</h4>
-      <ul><li><a href="mailto:${contact}">${contact}</a></li></ul>
+      <ul>
+        <li>${L.helpLabel} <a href="mailto:${contact}">${contact}</a></li>
+        <li>${L.partnersLabel} <a href="mailto:${partners}">${partners}</a></li>
+      </ul>
     </div>
     <p class="legal">© ${year} Driss Bouksim · ${L.disclaimer}</p>
   </div>
