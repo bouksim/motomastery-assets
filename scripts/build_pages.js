@@ -306,10 +306,12 @@ ${script ? `<script src="${root}site/${script}?v=${version(script)}" defer></scr
 }
 
 // Page légale : bandeau titre + feuille blanche
+// Le titre du texte importé (« # … » du Markdown) est retiré : le bandeau porte
+// déjà le H1, une page n'en a qu'un
 const legal = (kicker, h1, html) => `
 <div class="doc-head"><div class="wrap"><div class="kicker">${kicker}</div><h1>${h1}</h1></div></div>
 <main class="doc"><article class="paper">
-${html}
+${html.replace(/^\s*<h1>[\s\S]*?<\/h1>\s*/, "")}
 </article></main>`;
 
 function write(rel, html) {
