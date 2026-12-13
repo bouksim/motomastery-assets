@@ -27,7 +27,7 @@ const year = new Date().getFullYear();
 
 // Mesure d'audience sans cookies (Cloudflare Web Analytics) : jeton du site
 // (tableau de bord Cloudflare > Web Analytics). Vide = aucune mesure.
-const analyticsToken = "";
+const analyticsToken = "defbb723519a459c95484a610ee5dfc5";
 
 // Vérification de propriété Bing Webmaster Tools (balise lue sur l'accueil) :
 // à garder, sinon le site n'est plus vérifié chez Bing
@@ -217,7 +217,7 @@ ${switchTo ? `<meta property="og:locale:alternate" content="${lang === "fr" ? "e
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="${root}site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}site/style.css?v=${version("style.css")}">
-${isHome ? jsonLd(lang, title, description, canonical) : ""}${analyticsToken ? `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>
+${isHome ? jsonLd(lang, title, description, canonical) : ""}${analyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>
 ` : ""}</head>
 <body>
 <header class="nav${isHome ? " home" : ""}">
