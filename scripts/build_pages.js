@@ -222,7 +222,8 @@ function guideLd(g) {
 // root : chemin relatif vers docs/ ; switchTo : lien vers l'autre langue ;
 // script : fichier de docs/site/ à charger en fin de page ; isHome : barre
 // transparente sur le bandeau de l'accueil (le grand logo est dans la page)
-function page({ lang, title, description, body, root, switchTo, canonical, script, isHome, ld }) {
+// noindex : page hors index et hors sitemap (page 404)
+function page({ lang, title, description, body, root, switchTo, canonical, script, isHome, ld, noindex }) {
   const L = t[lang];
   const p = lang === "fr" ? "" : "en/";
   const other = switchTo
@@ -236,7 +237,7 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <link rel="alternate" hreflang="en-CA" href="${siteUrl}/${frPath}en/">
 <link rel="alternate" hreflang="x-default" href="${siteUrl}/${frPath}">`
     : "";
-  pages.push({ fr: frPath, en: Boolean(switchTo) });
+  if (!noindex) pages.push({ fr: frPath, en: Boolean(switchTo) });
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -246,7 +247,7 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <meta name="description" content="${escape(description)}">
 <meta name="theme-color" content="#2979ff">
 ${isHome ? `<meta name="msvalidate.01" content="${bingVerification}">
-` : ""}<link rel="canonical" href="${siteUrl}/${canonical}">
+` : ""}${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${siteUrl}/${canonical}">`}
 ${alternates ? alternates + "\n" : ""}<link rel="icon" type="image/png" sizes="32x32" href="${root}site/favicon-32.png">
 <link rel="apple-touch-icon" href="${root}site/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -1121,6 +1122,24 @@ write("en/index.html", page({
   body: homeBody("en", "../"),
   script: "quiz.js",
   isHome: true,
+}));
+
+// Page 404 (servie par GitHub Pages pour toute adresse inconnue, à n'importe
+// quelle profondeur : liens absolus depuis la racine)
+write("404.html", page({
+  lang: "fr",
+  title: "Page introuvable – MotoMastery",
+  description: "Cette page n'existe pas ou a été déplacée.",
+  body: legal("Erreur 404", "Page introuvable", `
+<p>Cette page n'existe pas ou a été déplacée. Voici où continuer :</p>
+<ul>
+  <li><a href="/">L'accueil de MotoMastery</a> : cours, panneaux et examens blancs pour le permis moto au Québec</li>
+  ${guides.map((g) => `<li><a href="/guides/${g.slug}/">${g.h1}</a></li>`).join("\n  ")}
+</ul>
+<p lang="en"><em>Page not found.</em> <a href="/en/">Go to the English home page</a>.</p>`),
+  root: "/",
+  canonical: "404.html",
+  noindex: true,
 }));
 
 // Plan du site (chaque page avec sa version anglaise) et robots.txt
