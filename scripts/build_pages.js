@@ -199,6 +199,14 @@ function guideLd(g) {
         author: { "@id": `${siteUrl}/#publisher` },
         publisher: { "@id": `${siteUrl}/#publisher` },
       },
+      ...(g.faq ? [{
+        "@type": "FAQPage",
+        mainEntity: g.faq.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      }] : []),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -341,6 +349,36 @@ const signCard = (s, root) => `<div class="sign-item">
   <div><h3>${escape(s.name)}</h3><p>${escape(s.meaning)}</p>${s.keyPoint ? `<p class="key"><strong>À moto :</strong> ${escape(s.keyPoint)}</p>` : ""}</div>
 </div>`;
 
+// Questions fréquentes d'un guide : affichées en H3 + paragraphe (texte visible,
+// lu par Google) et reprises en FAQPage dans les données structurées
+const faqBlock = (faq) => `<h2>Questions fréquentes</h2>
+${faq.map(([q, a]) => `<h3>${q}</h3>
+<p>${a}</p>`).join("\n")}`;
+
+// Faits : module « Réglementation et examen SAAQ » de l'app, pages SAAQ de
+// l'examen (environ 1 h, reprise après 28 jours). Jamais le nombre de
+// questions ni la note de passage (non vérifiés).
+const examFaq = [
+  ["À quel âge peut-on passer l'examen théorique moto ?",
+    "Dès 16 ans. Le jour venu, tu passes d'abord un test visuel, puis l'examen théorique."],
+  ["Faut-il déjà avoir un permis de voiture ?",
+    "Non. Tu peux viser le permis moto sans permis de voiture : les étapes sont les mêmes. La différence vient à la fin : sans permis de classe 5, tu as ensuite 24 mois de permis probatoire (zéro alcool, zéro drogue, limite de 4 points d'inaptitude)."],
+  ["Faut-il suivre le cours de conduite avant l'examen théorique ?",
+    "Le permis d'apprenti 6R, obtenu en réussissant l'examen théorique, est nécessaire pour suivre le cours et passer les examens pratiques. Renseigne-toi auprès de ton école pour savoir à quel moment t'inscrire."],
+  ["Combien de temps dure l'examen ?",
+    "Compte environ une heure pour la partie théorique. Prévois un peu de marge pour le test visuel et l'accueil au centre de services."],
+  ["Que se passe-t-il si j'échoue ?",
+    "Tu peux le reprendre, mais seulement après un délai de 28 jours. D'où l'intérêt de t'entraîner avec des examens blancs jusqu'à les réussir avec de la marge."],
+  ["Combien de temps faut-il pour se préparer ?",
+    "Ça dépend de ton point de départ. Plutôt qu'une durée, fixe-toi un repère : quand tu réussis régulièrement des examens blancs différents à chaque fois, avec de la marge, tu es prêt à prendre rendez-vous. Des séances courtes et régulières valent mieux qu'une longue révision la veille."],
+  ["Quelles sont les questions les plus difficiles ?",
+    "Souvent celles sur les techniques propres à la moto (contre-braquage, freinage, adhérence) et sur les panneaux qui se ressemblent. Ce sont les thèmes à revoir en priorité si tes examens blancs coincent."],
+  ["Combien coûte l'examen et que faut-il apporter ?",
+    "Les frais et les pièces demandées sont fixés par la SAAQ et peuvent changer : vérifie-les sur saaq.gouv.qc.ca au moment de prendre rendez-vous."],
+  ["MotoMastery remplace-t-elle le guide officiel ?",
+    "Non. MotoMastery est une application indépendante, non affiliée à la SAAQ. Elle t'aide à apprendre et à t'entraîner ; pour les règles officielles, le guide de la SAAQ reste la référence."],
+];
+
 const guides = [
   {
     slug: "permis-moto-quebec",
@@ -378,7 +416,9 @@ ${cta(root, "Prépare ton examen théorique", "12 modules de cours pensés pour 
     teaser: "Ce que couvre l'examen, comment il se déroule et une méthode en trois étapes pour le réussir.",
     title: "Examen théorique moto au Québec : se préparer – MotoMastery",
     published: "2026-11-27",
-    description: "Ce que couvre l'examen théorique du permis moto au Québec, comment il se déroule, les pièges fréquents et une méthode en 3 étapes pour le réussir.",
+    updated: "2026-12-13",
+    faq: examFaq,
+    description: "Ce que couvre l'examen théorique moto au Québec, son déroulement, les pièges fréquents, une méthode en 3 étapes et les réponses aux questions fréquentes.",
     body: (root) => `
 <p>L'examen théorique est la première étape du permis moto au Québec. Réussi, il te donne le <strong>permis d'apprenti conducteur 6R</strong>, qui ouvre l'accès au cours de conduite et aux examens pratiques (voir <a href="../permis-moto-quebec/">les étapes du permis moto</a>).</p>
 <h2>Ce que couvre l'examen</h2>
@@ -407,6 +447,7 @@ ${cta(root, "Prépare ton examen théorique", "12 modules de cours pensés pour 
   <li><strong>Oublier les règles de l'apprenti</strong> : aucun passager, zéro alcool, pas de moto la nuit.</li>
   <li><strong>Négliger les techniques propres à la moto</strong>, comme le contre-braquage : au-delà d'environ 25 km/h, pousser la poignée gauche incline la moto vers la gauche.</li>
 </ul>
+${faqBlock(examFaq)}
 ${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explication à chaque question et des examens blancs chronométrés. Commence gratuitement, sans créer de compte.")}`,
   },
   {
