@@ -29,6 +29,10 @@ const year = new Date().getFullYear();
 // (tableau de bord Cloudflare > Web Analytics). Vide = aucune mesure.
 const analyticsToken = "";
 
+// Vérification de propriété Bing Webmaster Tools (balise lue sur l'accueil) :
+// à garder, sinon le site n'est plus vérifié chez Bing
+const bingVerification = "33F917B9A60E22945D765C52AC88C103";
+
 // Fiches des stores (#6) : passer à true le jour où la fiche est publique ;
 // les badges deviennent alors des liens, avec la source de la visite
 // (utm_* pour Google Play, ct pour l'App Store) pour mesurer les installations venues du site.
@@ -198,7 +202,8 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
 <meta name="theme-color" content="#2979ff">
-<link rel="canonical" href="${siteUrl}/${canonical}">
+${isHome ? `<meta name="msvalidate.01" content="${bingVerification}">
+` : ""}<link rel="canonical" href="${siteUrl}/${canonical}">
 ${alternates ? alternates + "\n" : ""}<link rel="icon" type="image/png" sizes="32x32" href="${root}site/favicon-32.png">
 <link rel="apple-touch-icon" href="${root}site/apple-touch-icon.png">
 <meta property="og:type" content="website">
