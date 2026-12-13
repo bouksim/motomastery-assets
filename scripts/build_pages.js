@@ -144,19 +144,23 @@ const pages = [];
 
 // Données structurées de l'accueil (schema.org) : l'application, son éditeur
 // et le prix de départ (gratuit, Premium en achat intégré)
+// Éditeur : entreprise individuelle de Driss Bouksim (pas de nom
+// d'entreprise tant qu'il n'y a pas de société incorporée)
+const publisherNode = () => ({
+  "@type": "Person",
+  "@id": `${siteUrl}/#publisher`,
+  name: "Driss Bouksim",
+  url: `${siteUrl}/`,
+  email: partners,
+});
+const ldScript = (data) => `<script type="application/ld+json">${JSON.stringify(data)}</script>
+`;
+
 function jsonLd(lang, title, description, canonical) {
   const data = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        // Éditeur : entreprise individuelle de Driss Bouksim (pas de nom
-        // d'entreprise tant qu'il n'y a pas de société incorporée)
-        "@type": "Person",
-        "@id": `${siteUrl}/#publisher`,
-        name: "Driss Bouksim",
-        url: `${siteUrl}/`,
-        email: partners,
-      },
+      publisherNode(),
       {
         "@type": "MobileApplication",
         name: "MotoMastery",
@@ -171,15 +175,46 @@ function jsonLd(lang, title, description, canonical) {
       },
     ],
   };
-  return `<script type="application/ld+json">${JSON.stringify(data)}</script>
-`;
+  return ldScript(data);
+}
+
+// Données structurées d'un guide : article (titre, dates, éditeur) et fil
+// d'Ariane (accueil > guide), affiché par Google sous le titre du résultat
+function guideLd(g) {
+  const url = `${siteUrl}/guides/${g.slug}/`;
+  return ldScript({
+    "@context": "https://schema.org",
+    "@graph": [
+      publisherNode(),
+      {
+        "@type": "Article",
+        headline: g.h1,
+        description: g.description,
+        inLanguage: "fr-CA",
+        url,
+        mainEntityOfPage: url,
+        image: `${siteUrl}/site/og.png`,
+        datePublished: g.published,
+        dateModified: g.updated || g.published,
+        author: { "@id": `${siteUrl}/#publisher` },
+        publisher: { "@id": `${siteUrl}/#publisher` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "MotoMastery", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: g.short, item: url },
+        ],
+      },
+    ],
+  });
 }
 
 // Tout le style est dans docs/site/style.css, partagé par les pages.
 // root : chemin relatif vers docs/ ; switchTo : lien vers l'autre langue ;
 // script : fichier de docs/site/ à charger en fin de page ; isHome : barre
 // transparente sur le bandeau de l'accueil (le grand logo est dans la page)
-function page({ lang, title, description, body, root, switchTo, canonical, script, isHome }) {
+function page({ lang, title, description, body, root, switchTo, canonical, script, isHome, ld }) {
   const L = t[lang];
   const p = lang === "fr" ? "" : "en/";
   const other = switchTo
@@ -217,7 +252,7 @@ ${switchTo ? `<meta property="og:locale:alternate" content="${lang === "fr" ? "e
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="${root}site/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${root}site/style.css?v=${version("style.css")}">
-${isHome ? jsonLd(lang, title, description, canonical) : ""}${analyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>
+${isHome ? jsonLd(lang, title, description, canonical) : ld || ""}${analyticsToken ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${analyticsToken}"}'></script>
 ` : ""}</head>
 <body>
 <header class="nav${isHome ? " home" : ""}">
@@ -300,7 +335,7 @@ const cta = (root, h, p) => `
 
 const essentials = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "essentials.json"), "utf8"));
 const signCard = (s, root) => `<div class="sign-item">
-  <span class="sign-img"><img src="${root}site/signs/${s.code}.webp" alt="" width="${s.w}" height="${s.h}" loading="lazy"></span>
+  <span class="sign-img"><img src="${root}site/signs/${s.code}.webp" alt="Panneau ${escape(s.name)}" width="${s.w}" height="${s.h}" loading="lazy"></span>
   <div><h3>${escape(s.name)}</h3><p>${escape(s.meaning)}</p>${s.keyPoint ? `<p class="key"><strong>À moto :</strong> ${escape(s.keyPoint)}</p>` : ""}</div>
 </div>`;
 
@@ -311,6 +346,7 @@ const guides = [
     h1: "Permis moto au Québec : les étapes, du 6R au 6A",
     teaser: "Examen théorique, cours, circuit fermé, route : l'ordre des étapes et les règles de l'apprentissage.",
     title: "Permis moto au Québec : les étapes, du 6R au 6A – MotoMastery",
+    published: "2026-11-27",
     description: "Les étapes pour obtenir le permis moto au Québec : examen théorique, permis d'apprenti 6R, cours de 32 heures, examens pratiques et règles de l'apprentissage.",
     body: (root) => `
 <p>Au Québec, conduire une moto demande le <strong>permis de classe 6A</strong>. Il existe aussi des classes plus restreintes (6B et 6C), mais c'est la 6A que vise la plupart des futurs motocyclistes. On l'obtient en plusieurs étapes, encadrées par la SAAQ.</p>
@@ -338,7 +374,8 @@ ${cta(root, "Prépare ton examen théorique", "12 modules de cours pensés pour 
     short: "L'examen théorique moto",
     h1: "Examen théorique moto au Québec : bien s'y préparer",
     teaser: "Ce que couvre l'examen, comment il se déroule et une méthode en trois étapes pour le réussir.",
-    title: "Examen théorique moto au Québec : bien s'y préparer – MotoMastery",
+    title: "Examen théorique moto au Québec : se préparer – MotoMastery",
+    published: "2026-11-27",
     description: "Ce que couvre l'examen théorique du permis moto au Québec, comment il se déroule, les pièges fréquents et une méthode en 3 étapes pour le réussir.",
     body: (root) => `
 <p>L'examen théorique est la première étape du permis moto au Québec. Réussi, il te donne le <strong>permis d'apprenti conducteur 6R</strong>, qui ouvre l'accès au cours de conduite et aux examens pratiques (voir <a href="../permis-moto-quebec/">les étapes du permis moto</a>).</p>
@@ -375,7 +412,8 @@ ${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explicat
     short: "Les panneaux à connaître",
     h1: "Panneaux de signalisation du Québec : ceux à connaître à moto",
     teaser: "Les 6 familles de panneaux et les 20 incontournables, avec ce qu'il faut retenir à moto.",
-    title: "Panneaux de signalisation du Québec : les 20 à connaître à moto – MotoMastery",
+    title: "Panneaux du Québec : les 20 à connaître à moto – MotoMastery",
+    published: "2026-11-27",
     description: "Les familles de panneaux de signalisation du Québec et 20 panneaux incontournables pour l'examen moto : ce qu'ils signifient et ce qu'il faut retenir à moto.",
     body: (root) => `
 <p>La signalisation est l'un des grands thèmes de l'examen théorique. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà beaucoup de choses, avant même de lire son contenu.</p>
@@ -518,6 +556,7 @@ for (const g of guides) {
     body: legal("Guide MotoMastery", g.h1, g.body("../../")),
     root: "../../",
     canonical: `guides/${g.slug}/`,
+    ld: guideLd(g),
   }));
 }
 
@@ -525,7 +564,7 @@ for (const g of guides) {
 // Textes repris de la fiche Play Store (motomastery/store/play-listing.md).
 const home = {
   fr: {
-    title: "MotoMastery – Prépare ton permis moto au Québec",
+    title: "Permis moto au Québec : cours et examen théorique – MotoMastery",
     description: "Cours complets, 204 panneaux et examens blancs pour le test théorique du permis moto au Québec. Sans pub, sans abonnement.",
     hello: "100 % moto · Québec",
     h1: "Ton permis moto, bien préparé.",
@@ -657,7 +696,7 @@ const home = {
     finalSoon: "Bientôt disponible",
   },
   en: {
-    title: "MotoMastery – Get your Quebec motorcycle licence",
+    title: "Quebec motorcycle licence and knowledge test – MotoMastery",
     description: "Complete lessons, 204 road signs and mock exams for Quebec's motorcycle knowledge test. No ads, no subscription. Lessons and exams in French.",
     hello: "100% motorcycle · Quebec",
     h1: "Your motorcycle licence, well prepared.",
