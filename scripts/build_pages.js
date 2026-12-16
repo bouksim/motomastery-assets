@@ -33,6 +33,11 @@ const analyticsToken = "defbb723519a459c95484a610ee5dfc5";
 // à garder, sinon le site n'est plus vérifié chez Bing
 const bingVerification = "33F917B9A60E22945D765C52AC88C103";
 
+// Clé IndexNow (Bing, Yandex…) : publique par conception, servie à la racine
+// dans <clé>.txt pour prouver que le site autorise les soumissions
+// (scripts/indexnow.js). Ne pas la changer sans republier le fichier.
+const indexNowKey = "87180ef20749d70fd709d3a8cbc19b39";
+
 // Fiches des stores (#6) : passer à true le jour où la fiche est publique ;
 // les badges deviennent alors des liens, avec la source de la visite
 // (utm_* pour Google Play, ct pour l'App Store) pour mesurer les installations venues du site.
@@ -1164,6 +1169,7 @@ Allow: /
 
 Sitemap: ${siteUrl}/sitemap.xml
 `);
+write(`${indexNowKey}.txt`, indexNowKey);
 
 // Pas de traitement Jekyll : les fichiers sont servis tels quels
 fs.writeFileSync(path.join(docs, ".nojekyll"), "");
