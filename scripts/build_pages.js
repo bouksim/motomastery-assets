@@ -42,7 +42,7 @@ const indexNowKey = "87180ef20749d70fd709d3a8cbc19b39";
 // les badges deviennent alors des liens, avec la source de la visite
 // (utm_* pour Google Play, ct pour l'App Store) pour mesurer les installations venues du site.
 const stores = {
-  play: { live: false, url: "https://play.google.com/store/apps/details?id=com.motomastery.app" },
+  play: { live: true, url: "https://play.google.com/store/apps/details?id=com.motomastery.app" },
   appStore: { live: false, url: "https://apps.apple.com/ca/app/id6838980916" },
 };
 const storeLink = (store, placement) =>
@@ -737,7 +737,7 @@ const home = {
       ["MotoMastery est-elle une application officielle ?", "Non. MotoMastery est une application indépendante, non affiliée à la SAAQ. Elle t'aide à te préparer à l'examen théorique du permis moto au Québec ; pour les règles officielles, consulte le guide de la SAAQ."],
       ["Qu'est-ce qui est gratuit ?", "Les 12 modules et leurs leçons, les 9 examens par thème, le répertoire des 204 panneaux et des examens blancs. Premium ajoute 200 questions exclusives, des examens blancs illimités et la révision ciblée, pour 12,99 $ une seule fois, sans abonnement."],
       ["Faut-il créer un compte ?", "Non pour commencer : tu peux essayer l'application sans compte. Un compte gratuit garde ta progression et la retrouve sur tous tes appareils."],
-      ["Sur quels appareils ?", "Android bientôt sur Google Play, puis iPhone sur l'App Store. Ta progression te suit d'un appareil à l'autre."],
+      ["Sur quels appareils ?", (stores.appStore.live ? "Sur Android avec Google Play et sur iPhone avec l'App Store." : stores.play.live ? "Sur Android avec Google Play dès maintenant, et bientôt sur iPhone avec l'App Store." : "Android bientôt sur Google Play, puis iPhone sur l'App Store.") + " Ta progression te suit d'un appareil à l'autre."],
       ["Que deviennent mes données ?", "Aucune publicité. Tu peux supprimer ton compte et toutes tes données à tout moment, directement depuis l'application."],
     ],
     finalH: "Prêt pour ton examen ?",
