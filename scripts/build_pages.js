@@ -45,10 +45,11 @@ const stores = {
   play: { live: true, url: "https://play.google.com/store/apps/details?id=com.motomastery.app" },
   appStore: { live: true, url: "https://apps.apple.com/ca/app/id6838980916" },
 };
-const storeLink = (store, placement) =>
+// lang : langue de la page App Store (l=fr-CA), sinon celle du navigateur
+const storeLink = (store, placement, lang) =>
   store === "play"
     ? `${stores.play.url}&referrer=${encodeURIComponent(`utm_source=motomastery.app&utm_medium=site&utm_campaign=${placement}`)}`
-    : `${stores.appStore.url}?ct=site-${placement}`;
+    : `${stores.appStore.url}?${lang ? `l=${lang}&` : ""}ct=site-${placement}`;
 
 // Version des fichiers partagés (empreinte du contenu) : un navigateur ne
 // garde pas l'ancien style en cache après une mise à jour du site
@@ -624,6 +625,7 @@ const home = {
       ["google-play-fr.png", "Disponible sur Google Play", 646, 192],
       ["app-store-fr.svg", "Télécharger dans l'App Store", 127, 40],
     ],
+    appStoreLang: "fr-CA",
     soon: "Bientôt sur Google Play et l'App Store",
     soonIos: "Bientôt sur l'App Store",
     heroAlt: "Écran d'accueil de MotoMastery",
@@ -898,7 +900,7 @@ const badges = (H, root, placement) =>
   `<div class="badges">${H.badges.map(([f, alt, w, h], i) => {
     const store = i === 0 ? "play" : "appStore";
     const img = `<img src="${root}site/${f}" alt="${alt}" width="${w}" height="${h}">`;
-    return stores[store].live ? `<a href="${storeLink(store, placement)}" rel="noopener">${img}</a>` : img;
+    return stores[store].live ? `<a href="${storeLink(store, placement, H.appStoreLang)}" rel="noopener">${img}</a>` : img;
   }).join("")}</div>`;
 // « Bientôt… » tant qu'une fiche n'est pas publique
 const soonText = (H) =>
