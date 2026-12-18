@@ -43,7 +43,7 @@ const indexNowKey = "87180ef20749d70fd709d3a8cbc19b39";
 // (utm_* pour Google Play, ct pour l'App Store) pour mesurer les installations venues du site.
 const stores = {
   play: { live: true, url: "https://play.google.com/store/apps/details?id=com.motomastery.app" },
-  appStore: { live: false, url: "https://apps.apple.com/ca/app/id6838980916" },
+  appStore: { live: true, url: "https://apps.apple.com/ca/app/id6838980916" },
 };
 const storeLink = (store, placement) =>
   store === "play"
