@@ -719,7 +719,7 @@ const home = {
         "Les cartes-éclair de toutes les familles de panneaux",
       ],
     },
-    plansNote: "Prix en dollars canadiens, taxes en sus. Le prix exact est affiché dans l'application avant l'achat.",
+    plansNote: "Prix en dollars canadiens, taxes en sus. Les taxes applicables sont calculées par l'App Store ou Google Play au moment du paiement.",
     tryLabel: "Essaie",
     tryH: "Une question, tout de suite",
     trySub: "Tirée de nos examens blancs. Choisis ta réponse.",
