@@ -19,6 +19,8 @@ if (!legalDir) {
 const docs = path.join(__dirname, "..", "docs");
 // Aide aux utilisateurs (problème dans l'app, achat, compte)
 const contact = "support@motomastery.app";
+// Page Facebook de l'appli (pied de page et sameAs des données structurées)
+const facebookUrl = "https://www.facebook.com/motomasteryapp";
 // Moto-écoles, partenariats, presse : adresse de l'éditeur (aussi celle du
 // profil de développeur Google Play)
 const partners = "contact@motomastery.app";
@@ -177,6 +179,7 @@ function jsonLd(lang, title, description, canonical) {
         applicationCategory: "EducationalApplication",
         image: `${siteUrl}/site/og.png`,
         publisher: { "@id": `${siteUrl}/#publisher` },
+        sameAs: [facebookUrl],
         offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" },
       },
     ],
@@ -309,6 +312,7 @@ ${body}
       <ul>
         <li>${L.helpLabel} <a href="mailto:${contact}">${contact}</a></li>
         <li>${L.partnersLabel} <a href="mailto:${partners}">${partners}</a></li>
+        <li>Facebook${lang === "fr" ? " :" : ":"} <a href="${facebookUrl}" rel="me noopener" target="_blank">facebook.com/motomasteryapp</a></li>
       </ul>
     </div>
     <p class="legal">© ${year} Driss Bouksim · ${L.disclaimer}</p>
