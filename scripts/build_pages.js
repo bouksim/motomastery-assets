@@ -128,9 +128,11 @@ const icons = {
 // Le chronomètre de la question d'essai n'a pas de stroke-linejoin
 const timer = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>`;
 
-// Logo Facebook (cercle « f » officiel de Meta, couleur du texte courant)
-const fbIcon = (size) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path fill="currentColor" d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>`;
-const fbLink = (cls, label, size) => `<a class="${cls}" href="${facebookUrl}" target="_blank" rel="me noopener" aria-label="${label}">${fbIcon(size)}<span>${label}</span></a>`;
+// Réseaux sociaux du pied de page (colonne « Suivez-nous ») : ajouter ici Instagram, TikTok… (icône SVG 24 × 24)
+const socials = [
+  { name: "Facebook", url: facebookUrl, path: "M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.03.28-1.73 1.76-1.73Z" },
+];
+const socialIcons = () => socials.map((n) => `<a class="soc" href="${n.url}" target="_blank" rel="me noopener" aria-label="${n.name}" title="${n.name}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${n.path}"/></svg></a>`).join("");
 
 const t = {
   fr: {
@@ -138,7 +140,7 @@ const t = {
     signs: "Panneaux", premium: "Premium", faq: "Questions", cta: "Obtenir l'app", guidesH: "Guides",
     about: "Prépare l'examen théorique du permis moto au Québec : cours, panneaux et examens blancs.",
     legalH: "Légal", contactH: "Contact", privacyFull: "Politique de confidentialité", terms: "Conditions d'utilisation et de vente",
-    helpLabel: "Aide :", partnersLabel: "Moto-écoles et partenariats :", fbFollow: "Suis-nous sur Facebook",
+    helpLabel: "Aide :", partnersLabel: "Moto-écoles et partenariats :", followH: "Suivez-nous",
     disclaimer: "MotoMastery est une application indépendante, non affiliée à la Société de l'assurance automobile du Québec (SAAQ) ni à aucun organisme gouvernemental.",
   },
   en: {
@@ -146,7 +148,7 @@ const t = {
     signs: "Road signs", premium: "Premium", faq: "Questions", cta: "Get the app", guidesH: "Guides",
     about: "Get ready for Quebec's motorcycle knowledge test: lessons, road signs and mock exams.",
     legalH: "Legal", contactH: "Contact", privacyFull: "Privacy policy", terms: "Terms of use and sale",
-    helpLabel: "Help:", partnersLabel: "Riding schools and partnerships:", fbFollow: "Follow us on Facebook",
+    helpLabel: "Help:", partnersLabel: "Riding schools and partnerships:", followH: "Follow us",
     disclaimer: "MotoMastery is an independent app, not affiliated with the Société de l'assurance automobile du Québec (SAAQ) or any government agency.",
   },
 };
@@ -285,7 +287,6 @@ ${isHome ? jsonLd(lang, title, description, canonical) : ld || ""}${analyticsTok
       <a class="hide-sm" href="${root}${p}#panneaux">${L.signs}</a>
       <a class="hide-sm" href="${root}${p}#premium">${L.premium}</a>
       <a class="hide-sm" href="${root}${p}#faq">${L.faq}</a>
-      ${fbLink("fb-round", L.fbFollow, 22)}
       <a class="cta" href="${root}${p}#telecharger">${L.cta}</a>
       ${other}
     </nav>
@@ -297,7 +298,6 @@ ${body}
     <div>
       <a class="brand" href="${root}${p}"><img src="${root}site/icon-192.png" alt="" width="34" height="34">MotoMastery</a>
       <p class="about">${L.about}</p>
-      ${fbLink("fb-btn", L.fbFollow, 20)}
     </div>
     <div>
       <h4>${L.legalH}</h4>
@@ -319,6 +319,10 @@ ${body}
         <li>${L.helpLabel} <a href="mailto:${contact}">${contact}</a></li>
         <li>${L.partnersLabel} <a href="mailto:${partners}">${partners}</a></li>
       </ul>
+    </div>
+    <div>
+      <h4>${L.followH}</h4>
+      <div class="socials">${socialIcons()}</div>
     </div>
     <p class="legal">© ${year} Driss Bouksim · ${L.disclaimer}</p>
   </div>
@@ -1111,7 +1115,6 @@ function homeBody(lang, root) {
     <h2>${H.finalH}</h2>
     <p>${H.finalP}</p>
     ${badges(H, root, "final")}
-    ${fbLink("fb-final", t[lang].fbFollow, 22)}
     ${soonText(H) ? `<p class="soon-line">${stores.play.live ? H.soonIos : H.finalSoon}</p>` : ""}
   </div>
 </section>
