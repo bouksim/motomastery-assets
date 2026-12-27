@@ -1144,6 +1144,27 @@ write("en/index.html", page({
   isHome: true,
 }));
 
+// Lien court vers l'appli (/app?src=facebook&c=reel-xxx) pour les réseaux
+// sociaux : sur téléphone, app.js envoie directement vers Google Play ou
+// l'App Store avec la source de la visite ; sur ordinateur, les deux badges.
+// Hors index : ce n'est qu'une étape vers les stores.
+const appBadges = home.fr.badges.map(([f, alt, w, h], i) =>
+  `<a data-store="${i === 0 ? "play" : "appStore"}" href="${storeLink(i === 0 ? "play" : "appStore", "app", home.fr.appStoreLang)}" rel="noopener"><img src="/site/${f}" alt="${alt}" width="${w}" height="${h}"></a>`).join("");
+write("app/index.html", page({
+  lang: "fr",
+  title: "Télécharger MotoMastery – Permis moto Québec",
+  description: "Télécharge MotoMastery, gratuite sur Android et iPhone, pour préparer l'examen théorique moto au Québec.",
+  body: legal("MotoMastery", "Télécharger l'appli", `
+<p id="app-redirect" class="callout" hidden>Ouverture du store…</p>
+<p>MotoMastery, gratuite sur Android et iPhone : cours, panneaux et examens blancs pour l'examen théorique moto au Québec.</p>
+<div class="app-badges">${appBadges}</div>
+<p>Pas sur ton téléphone ? Ouvre cette page sur ton téléphone, ou cherche « MotoMastery » dans Google Play ou l'App Store.</p>`),
+  root: "/",
+  canonical: "app/",
+  script: "app.js",
+  noindex: true,
+}));
+
 // Page 404 (servie par GitHub Pages pour toute adresse inconnue, à n'importe
 // quelle profondeur : liens absolus depuis la racine)
 write("404.html", page({
