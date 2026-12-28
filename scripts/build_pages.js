@@ -135,7 +135,7 @@ const socials = [
   { name: "Facebook", url: facebookUrl, path: "M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.03.28-1.73 1.76-1.73Z" },
   { name: "Instagram", url: instagramUrl, path: "M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm5.25-4a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z" },
 ];
-const socialIcons = () => socials.map((n) => `<a class="soc" href="${n.url}" target="_blank" rel="me noopener" aria-label="${n.name}" title="${n.name}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${n.path}"/></svg></a>`).join("");
+const socialIcons = () => socials.map((n) => `<a class="soc soc-${n.name.toLowerCase()}" href="${n.url}" target="_blank" rel="me noopener" aria-label="${n.name}" title="${n.name}"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${n.path}"/></svg></a>`).join("");
 
 const t = {
   fr: {
