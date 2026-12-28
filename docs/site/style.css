@@ -373,6 +373,9 @@ footer.site .legal { grid-column:1/-1; border-top:1px solid var(--divider); padd
 .socials { display:flex; flex-wrap:wrap; gap:10px; margin-top:4px; }
 .soc { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:var(--primary-container); color:var(--primary); transition:background .15s, color .15s, transform .15s; }
 .soc:hover { background:var(--primary); color:#fff; transform:translateY(-1px); }
+/* Facebook : toujours plein, comme au survol */
+.soc-facebook, .soc-facebook:hover { background:var(--primary); color:#fff; }
+.soc-facebook:hover { filter:brightness(1.08); }
 /* Instagram : dégradé aux couleurs de la marque */
 .soc-instagram, .soc-instagram:hover { background:radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); color:#fff; }
 .soc-instagram:hover { filter:brightness(1.08); }
