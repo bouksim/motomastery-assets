@@ -407,9 +407,19 @@ const signsBadges = (root) => `<div class="app-badges">
   <a href="${signsAppLink(root)}"><img src="${root}site/google-play-fr.png" alt="Disponible sur Google Play" width="646" height="192"></a>
   <a href="${signsAppLink(root)}"><img src="${root}site/app-store-fr.svg" alt="Télécharger dans l'App Store" width="127" height="40"></a>
 </div>`;
-const signsAppBanner = (root, h, p) => `<div class="sign-app">
-  <div><h2>${h}</h2><p>${p}</p></div>
-  ${signsBadges(root)}
+// Bandeau appli : capture d'écran de l'appli, 3 points et badges
+const signsAppBanner = (root, shot, h, points) => `<div class="sign-app">
+  <img class="shot" src="${root}site/${shot}.webp" alt="Écran de l'appli MotoMastery" width="540" height="1054" loading="lazy">
+  <div>
+    <p class="h">${h}</p>
+    <ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul>
+    ${signsBadges(root)}
+  </div>
+</div>`;
+// Questions fréquentes du guide en accordéon, comme sur l'accueil
+const signsFaqBlock = (faq) => `<h2>Questions fréquentes</h2>
+<div class="sign-faq">
+${faq.map(([q, a], i) => `  <details${i ? "" : " open"}><summary>${q}</summary><p>${a}</p></details>`).join("\n")}
 </div>`;
 
 // Mini-quiz : 5 panneaux, réponse dans data-answer (index du bon choix)
@@ -544,7 +554,7 @@ ${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explicat
     faq: signsFaq,
     body: (root) => `
 <p>La signalisation est l'un des grands thèmes de l'examen théorique moto. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà à quelle famille il appartient, avant même de lire son contenu.</p>
-${signsAppBanner(root, "Entraîne-toi sur les 204 panneaux", "Cartes-éclair, quiz et révision des panneaux ratés dans l'appli MotoMastery. Gratuite, sans pub, sans créer de compte.")}
+${signsAppBanner(root, "04-carte-eclair", "Apprends les 204 panneaux dans l'appli", ["Cartes-éclair : les panneaux ratés reviennent", "Le conseil « À moto » pour chaque panneau", "Quiz sur les panneaux qui se ressemblent"])}
 <h2>Teste-toi : combien en reconnais-tu ?</h2>
 <p>5 panneaux, 30 secondes. Touche la bonne réponse.</p>
 ${signsQuiz(root)}
@@ -569,8 +579,8 @@ ${signTop12.map((code) => {
 }).join("\n")}
 </div>
 <p class="sign-lock">🔒 La signification de chaque panneau, le conseil « À moto » et les panneaux qui se ressemblent sont dans l'appli.</p>
-${signsAppBanner(root, "Les 204 panneaux dans ta poche", "Cartes-éclair et 408 questions de panneaux : ceux que tu rates reviennent jusqu'à ce que tu les saches.")}
-${faqBlock(signsFaq)}
+${signsAppBanner(root, "03-panneaux", "Les 204 panneaux dans ta poche", ["Le répertoire complet, famille par famille", "408 questions de panneaux", "Gratuit, sans pub, sans créer de compte"])}
+${signsFaqBlock(signsFaq)}
 <p class="guide-note">MotoMastery est une application indépendante, non affiliée à la SAAQ. Pour les règles officielles, consulte <a href="https://saaq.gouv.qc.ca/" rel="noopener">saaq.gouv.qc.ca</a>.</p>`,
   },
 ];
