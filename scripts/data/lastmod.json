@@ -1,0 +1,50 @@
+{
+ "privacy/": {
+  "hash": "fd28925c2780782c",
+  "date": "2026-12-28"
+ },
+ "privacy/en/": {
+  "hash": "518efb95b969ca66",
+  "date": "2026-12-28"
+ },
+ "terms/": {
+  "hash": "8ddf79722c9692a0",
+  "date": "2026-12-28"
+ },
+ "terms/en/": {
+  "hash": "c6629d46872976f2",
+  "date": "2026-12-28"
+ },
+ "delete-account/": {
+  "hash": "a625318c29021e3f",
+  "date": "2026-12-28"
+ },
+ "delete-account/en/": {
+  "hash": "765eedf15b4d77c6",
+  "date": "2026-12-28"
+ },
+ "guides/permis-moto-quebec/": {
+  "hash": "4ae7ab88c30969de",
+  "date": "2026-12-28"
+ },
+ "guides/examen-theorique-moto/": {
+  "hash": "7551784fbcad7203",
+  "date": "2026-12-28"
+ },
+ "guides/panneaux-signalisation-quebec/": {
+  "hash": "12475e387549e5a9",
+  "date": "2026-12-28"
+ },
+ "": {
+  "hash": "fef501ef0f04e38c",
+  "date": "2026-12-28"
+ },
+ "en/": {
+  "hash": "22b68afd1cd1e1a0",
+  "date": "2026-12-28"
+ },
+ "app/": {
+  "hash": "0873b8f5fd584642",
+  "date": "2026-12-28"
+ }
+}

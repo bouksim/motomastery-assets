@@ -263,12 +263,12 @@ function page({ lang, title, description, body, root, switchTo, canonical, scrip
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
 <meta name="description" content="${escape(description)}">
-<meta name="theme-color" content="#2979ff">
+<meta name="theme-color" content="#1f6fe8">
 ${isHome ? `<meta name="msvalidate.01" content="${bingVerification}">
 ` : ""}${noindex ? `<meta name="robots" content="noindex">` : `<link rel="canonical" href="${siteUrl}/${canonical}">`}
 ${alternates ? alternates + "\n" : ""}<link rel="icon" type="image/png" sizes="32x32" href="${root}site/favicon-32.png">
 <link rel="apple-touch-icon" href="${root}site/apple-touch-icon.png">
-<meta property="og:type" content="website">
+<meta property="og:type" content="${canonical.startsWith("guides/") ? "article" : "website"}">
 <meta property="og:site_name" content="MotoMastery">
 <meta property="og:locale" content="${lang === "fr" ? "fr_CA" : "en_CA"}">
 ${switchTo ? `<meta property="og:locale:alternate" content="${lang === "fr" ? "en_CA" : "fr_CA"}">
@@ -295,15 +295,17 @@ ${isHome ? jsonLd(lang, title, description, canonical) : ld || ""}${analyticsTok
     </nav>
   </div>
 </header>
+${isHome ? `<main>
 ${body}
+</main>` : body}
 <footer class="site">
   <div class="wrap">
     <div>
-      <a class="brand" href="${root}${p}"><img src="${root}site/icon-192.png" alt="" width="34" height="34">MotoMastery</a>
+      <a class="brand" href="${root}${p}"><img src="${root}site/icon-68.webp" alt="" width="34" height="34">MotoMastery</a>
       <p class="about">${L.about}</p>
     </div>
     <div>
-      <h4>${L.legalH}</h4>
+      <p class="fh">${L.legalH}</p>
       <ul>
         <li><a href="${root}privacy/${p}">${L.privacyFull}</a></li>
         <li><a href="${root}terms/${p}">${L.terms}</a></li>
@@ -311,20 +313,20 @@ ${body}
       </ul>
     </div>
     <div>
-      <h4>${L.guidesH}</h4>
+      <p class="fh">${L.guidesH}</p>
       <ul>
         ${guides.map((g) => `<li><a href="${root}guides/${g.slug}/">${g.short}${lang === "fr" ? "" : " (FR)"}</a></li>`).join("\n        ")}
       </ul>
     </div>
     <div>
-      <h4>${L.contactH}</h4>
+      <p class="fh">${L.contactH}</p>
       <ul>
         <li>${L.helpLabel} <a href="mailto:${contact}">${contact}</a></li>
         <li>${L.partnersLabel} <a href="mailto:${partners}">${partners}</a></li>
       </ul>
     </div>
     <div>
-      <h4>${L.followH}</h4>
+      <p class="fh">${L.followH}</p>
       <div class="socials">${socialIcons()}</div>
     </div>
     <p class="legal">© ${year} Driss Bouksim · ${L.disclaimer}</p>
@@ -345,7 +347,18 @@ const legal = (kicker, h1, html) => `
 ${html.replace(/^\s*<h1>[\s\S]*?<\/h1>\s*/, "")}
 </article></main>`;
 
+// Date de dernière modification de chaque page pour le sitemap : on compare
+// une empreinte du HTML (sans les « ?v= » des fichiers, qui changent à chaque
+// build) et on ne change la date que si le contenu a vraiment changé
+const lastmodFile = path.join(__dirname, "data", "lastmod.json");
+const lastmod = fs.existsSync(lastmodFile) ? JSON.parse(fs.readFileSync(lastmodFile, "utf8")) : {};
+const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Toronto" });
 function write(rel, html) {
+  if (rel.endsWith("index.html")) {
+    const key = rel.replace(/\\/g, "/").replace(/index\.html$/, "");
+    const hash = crypto.createHash("sha1").update(html.replace(/\?v=[0-9a-f]+/g, "")).digest("hex").slice(0, 16);
+    if (!lastmod[key] || lastmod[key].hash !== hash) lastmod[key] = { hash, date: today };
+  }
   const file = path.join(docs, rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
@@ -1263,8 +1276,9 @@ write("404.html", page({
 }));
 
 // Plan du site (chaque page avec sa version anglaise) et robots.txt
+const lastmodTag = (loc) => (lastmod[loc] ? `\n    <lastmod>${lastmod[loc].date}</lastmod>` : "");
 const sitemapEntry = (loc, fr) => `  <url>
-    <loc>${siteUrl}/${loc}</loc>
+    <loc>${siteUrl}/${loc}</loc>${lastmodTag(loc)}
     <xhtml:link rel="alternate" hreflang="fr-CA" href="${siteUrl}/${fr}"/>
     <xhtml:link rel="alternate" hreflang="en-CA" href="${siteUrl}/${fr}en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}/${fr}"/>
@@ -1275,10 +1289,11 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 ${frPages.flatMap(({ fr, en }) => en
   ? [sitemapEntry(fr, fr), sitemapEntry(`${fr}en/`, fr)]
   : [`  <url>
-    <loc>${siteUrl}/${fr}</loc>
+    <loc>${siteUrl}/${fr}</loc>${lastmodTag(fr)}
   </url>`]).join("\n")}
 </urlset>
 `);
+fs.writeFileSync(lastmodFile, JSON.stringify(lastmod, null, 1) + "\n");
 write("robots.txt", `User-agent: *
 Allow: /
 
