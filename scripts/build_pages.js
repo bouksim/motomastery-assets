@@ -460,17 +460,66 @@ const signShapes = [
   ["#c6f000", "Jaune-vert fluo", "zone scolaire", "une école ou des écoliers"],
   ["#1f8f4e", "Vert ou bleu", "indication", "une direction, une distance ou un service"],
 ];
+// Familles : texte à nous (règle SAAQ : jamais de reprise du guide officiel),
+// exemples nommés et liste des noms (sans signification, gardée pour l'appli)
+const signNames = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "sign-names.json"), "utf8")).families;
 const signFamilies = [
-  ["Danger", 75, "Virage, chaussée glissante, animaux : un danger plus loin.", ["D-310-2", "D-360", "D-270-14"]],
-  ["Prescription", 66, "Arrêt, vitesse, sens interdit : ce qui est obligatoire ou interdit.", ["P-10", "P-20-1", "P-70-2"]],
-  ["Travaux", 32, "Un chantier et ses consignes temporaires.", ["T-10", "T-50-1"]],
-  ["Zone scolaire", 6, "Une école ou un arrêt d'autobus scolaire.", ["D-265", "D-260"]],
-  ["Indication", 16, "Directions, distances et services.", []],
-  ["Panonceaux", 9, "Petits panneaux sous un autre, pour le préciser.", []],
+  { id: "danger", name: "Danger", h: "Panneaux de danger", count: 75, short: "Virage, chaussée glissante, animaux : un danger plus loin.", codes: ["D-310-2", "D-360", "D-270-14"],
+    text: [
+      "On les reconnaît à leur <strong>losange jaune</strong> avec un pictogramme ou un texte noir. Ils sont posés <strong>avant</strong> la difficulté, pour te laisser le temps de ralentir et de te placer : une courbe serrée, une intersection, une chaussée qui change, des animaux qui traversent ou une météo qui réduit la visibilité.",
+      "Un panneau de danger ne crée pas d'obligation à lui seul : il te demande d'adapter ta vitesse et ton attention. Il est souvent complété par un panonceau (vitesse conseillée, distance). Certains annoncent un autre panneau plus loin, comme « Arrêt plus loin » ou « Feux de circulation plus loin ».",
+      "À moto, cette famille compte double : une chaussée glissante, cahoteuse ou un changement de revêtement touchent directement l'adhérence d'un deux-roues.",
+    ],
+    examples: ["Virage à droite", "Chaussée glissante pour les motos", "Passage à niveau plus loin", "Orignaux"] },
+  { id: "prescription", name: "Prescription", h: "Panneaux de prescription", count: 66, short: "Arrêt, vitesse, sens interdit : ce qui est obligatoire ou interdit.", codes: ["P-10", "P-20-1", "P-70-2"],
+    text: [
+      "Ce sont les panneaux qui <strong>ont force de loi</strong> : ils disent ce qui est obligatoire ou interdit. La plupart sont des rectangles blancs à texte ou pictogramme noir ; deux ont une forme unique pour être reconnus même de dos ou sous la neige : l'<strong>octogone rouge</strong> de l'arrêt et le <strong>triangle pointe en bas</strong> du cédez le passage.",
+      "Un <strong>cercle rouge barré</strong> signale une interdiction (virage, dépassement, accès), un <strong>cercle vert</strong> une obligation (direction à suivre). On y trouve aussi les limites de vitesse, les règles de stationnement, les voies réservées et les passages pour piétons.",
+      "Ne pas respecter un panneau de prescription est une infraction au Code de la sécurité routière : amende et, selon le cas, points d'inaptitude.",
+    ],
+    examples: ["Arrêt", "Cédez le passage", "Limite de vitesse", "Dépassement interdit"] },
+  { id: "travaux", name: "Travaux", h: "Panneaux de travaux", count: 32, short: "Un chantier et ses consignes temporaires.", codes: ["T-10", "T-50-1"],
+    text: [
+      "Reconnaissables à leur <strong>couleur orange</strong>, ils annoncent un chantier et ses consignes : voie fermée, déviation, limite de vitesse réduite, présence d'un signaleur. Ils sont <strong>temporaires</strong> et l'emportent sur la signalisation habituelle tant que les travaux durent.",
+      "Dans une zone de travaux, ralentis, garde tes distances et suis les indications du <strong>signaleur routier</strong> : ses gestes et son panneau « Arrêt » ou « Lentement » ont priorité sur les feux et les panneaux.",
+      "À moto, méfie-toi des surfaces de chantier : gravier, rainures, plaques d'acier et dénivellations entre deux voies.",
+    ],
+    examples: ["Signaleur routier", "Zone de travaux", "Détour", "Déviation de voie"] },
+  { id: "scolaire", name: "Zone scolaire", h: "Panneaux de zone scolaire", count: 6, short: "Une école ou un arrêt d'autobus scolaire.", codes: ["D-265", "D-260"],
+    text: [
+      "Leur <strong>jaune-vert fluorescent</strong> se voit de loin. Ils annoncent une école, un corridor scolaire, un passage pour écoliers ou un arrêt d'autobus scolaire. La vitesse y est souvent réduite aux heures indiquées.",
+      "Près d'un autobus scolaire dont les feux rouges clignotent, tu dois t'arrêter, peu importe ta direction, sauf si une séparation physique sépare les deux sens de circulation. Tu repars seulement quand les feux s'éteignent.",
+    ],
+    examples: ["Zone scolaire", "Passage pour écoliers", "Arrêt d'autobus scolaire plus loin"] },
+  { id: "indication", name: "Indication", h: "Panneaux d'indication", count: 16, short: "Directions, distances et services.", codes: [],
+    text: [
+      "Ils <strong>informent</strong> sans obliger : directions, numéros d'autoroute, distances, services. Le <strong>vert</strong> sert surtout aux directions et aux autoroutes, le <strong>bleu</strong> aux services (hôpital, halte routière, aire de service).",
+      "Ils t'aident à anticiper : une sortie, une voie de dépassement, un stationnement réservé aux motos ou la fin d'une autoroute.",
+    ],
+    examples: ["Entrée d'autoroute", "Hôpital", "Stationnement pour motos", "Voie de dépassement"] },
+  { id: "panonceaux", name: "Panonceaux", h: "Panonceaux", count: 9, short: "Petits panneaux sous un autre, pour le préciser.", codes: [],
+    text: [
+      "Un panonceau est un <strong>petit panneau rectangulaire placé sous un autre</strong>. Il n'a pas de sens seul : il précise le panneau principal, par exemple à quelle distance commence le danger, à quelles heures s'applique une interdiction, dans quelle direction ou pour quels véhicules.",
+      "Lis toujours le panonceau avant de conclure : un « Stationnement interdit » peut ne valoir que certains jours, et une exception comme « Sauf vélos » change qui doit respecter la règle.",
+    ],
+    examples: ["Distance", "Heures et jours", "Vitesse conseillée", "Sauf vélos"] },
 ];
+const signFamilySection = (f, root) => `<h3 id="${f.id}">${f.h} (${f.count})</h3>
+${f.text.map((p) => `<p>${p}</p>`).join("\n")}
+<p><strong>Exemples :</strong> ${f.examples.join(", ")}.</p>
+<details class="sign-names"><summary>Voir la liste des ${f.h.toLowerCase()}</summary>
+<ul>${(signNames[f.id] || []).map((n) => `<li>${escape(n)}</li>`).join("")}</ul>
+<p class="more">La signification et le conseil « À moto » de chaque panneau sont dans l'appli. <a href="${signsAppLink(root)}">Installer gratuitement →</a></p>
+</details>`;
 const signTop12 = ["P-10", "P-20-1", "P-70-2", "P-140-1", "P-40-1", "P-150-2", "D-310-2", "D-180-1", "D-270-14", "D-260", "T-10", "T-50-1"];
 
 const signsFaq = [
+  ["Que veut dire un panneau jaune en forme de losange ?",
+    "C'est un panneau de danger : il annonce une difficulté plus loin (courbe, intersection, chaussée glissante, animaux). Il ne crée pas d'obligation à lui seul, mais te demande de ralentir et de redoubler d'attention."],
+  ["Quelle est la différence entre un panneau orange et un panneau jaune ?",
+    "Le jaune annonce un danger permanent de la route. L'orange signale des travaux : ses consignes sont temporaires et l'emportent sur la signalisation habituelle tant que le chantier dure."],
+  ["Que faire devant un signaleur routier ?",
+    "Suis ses indications : ses gestes et son panneau « Arrêt » ou « Lentement » ont priorité sur les feux et les panneaux. Face à « Arrêt », fais un arrêt complet ; face à « Lentement », avance prudemment."],
   ["Combien y a-t-il de panneaux de signalisation au Québec ?",
     "Il en existe plusieurs centaines. MotoMastery en couvre 204, les plus utiles pour l'examen et la route, répartis en 6 familles : danger, prescription, travaux, zone scolaire, indication et panonceaux."],
   ["Les panneaux font-ils partie de l'examen théorique moto ?",
@@ -553,16 +602,16 @@ ${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explicat
   {
     slug: "panneaux-signalisation-quebec",
     short: "Les panneaux à connaître",
-    h1: "Panneaux de signalisation du Québec : l'essentiel pour le permis moto",
-    teaser: "Teste-toi en 5 panneaux, reconnais une famille à sa forme et sa couleur, et découvre les 12 panneaux à connaître.",
-    title: "Panneaux de signalisation du Québec : l'essentiel moto – MotoMastery",
+    h1: "Panneaux de signalisation du Québec : les reconnaître pour le permis moto",
+    teaser: "Les 6 familles de panneaux du Québec, leurs formes et leurs couleurs, la liste des 204 panneaux et un test en 5 panneaux.",
+    title: "Panneaux de signalisation du Québec : familles, formes et couleurs – MotoMastery",
     published: "2026-11-27",
-    updated: "2026-12-28",
-    description: "Teste-toi sur 5 panneaux, apprends à reconnaître les 6 familles de panneaux du Québec à leur forme et leur couleur, et découvre les 12 panneaux à connaître pour l'examen moto.",
+    updated: "2026-12-29",
+    description: "Les panneaux de signalisation du Québec expliqués famille par famille : danger, prescription, travaux, zone scolaire, indication et panonceaux. Formes, couleurs, liste des 204 panneaux et test en 5 panneaux.",
     script: "signs-quiz.js",
     faq: signsFaq,
     body: (root) => `
-<p>La signalisation est l'un des grands thèmes de l'examen théorique moto. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà à quelle famille il appartient, avant même de lire son contenu.</p>
+<p>Les panneaux de signalisation du Québec se classent en 6 familles : danger, prescription, travaux, zone scolaire, indication et panonceaux. La signalisation est l'un des grands thèmes de l'examen théorique moto, et bonne nouvelle : la forme et la couleur d'un panneau disent déjà à quelle famille il appartient, avant même de lire son contenu.</p>
 <h2>Teste-toi : combien en reconnais-tu ?</h2>
 <p>5 panneaux, 30 secondes. Touche la bonne réponse.</p>
 ${signsQuiz(root)}
@@ -573,17 +622,18 @@ ${signShapes.map(([color, shape, fam, what]) => `  <li><span class="swatch" styl
 <h2>Les 6 familles de panneaux</h2>
 <p>MotoMastery couvre 204 panneaux, répartis en 6 familles.</p>
 <div class="sign-families">
-${signFamilies.map(([name, count, desc, codes]) => `  <div class="sign-family">
-    <div class="thumbs">${codes.map((c) => `<img src="${root}site/signs/${c}.webp" alt="" width="40" height="40" loading="lazy">`).join("")}</div>
-    <h3>${name}</h3><p class="count">${count} panneaux</p><p>${desc}</p>
-  </div>`).join("\n")}
+${signFamilies.map((f) => `  <a class="sign-family" href="#${f.id}">
+    <div class="thumbs">${f.codes.map((c) => `<img src="${root}site/signs/${c}.webp" alt="Panneau ${escape(essentials.signs.find((x) => x.code === c)?.name || "")}" width="40" height="40" loading="lazy">`).join("")}</div>
+    <h3>${f.name}</h3><p class="count">${f.count} panneaux</p><p>${f.short}</p>
+  </a>`).join("\n")}
 </div>
+${signFamilies.map((f) => signFamilySection(f, root)).join("\n")}
 <h2>12 panneaux à reconnaître absolument</h2>
 <p>Parmi les plus fréquents à l'examen et sur la route.</p>
 <div class="sign-grid">
 ${signTop12.map((code) => {
   const s = essentials.signs.find((x) => x.code === code);
-  return `  <figure><span class="sign-img"><img src="${root}site/signs/${code}.webp" alt="Panneau ${escape(s.name)}" width="${s.w}" height="${s.h}" loading="lazy"></span><figcaption>${escape(s.name)}</figcaption></figure>`;
+  return `  <figure><span class="sign-img"><img src="${root}site/signs/${code}.webp" alt="Panneau ${essentials.families[s.family].toLowerCase() === "zone scolaire" ? "de zone scolaire" : "de " + essentials.families[s.family].toLowerCase()} : ${escape(s.name)}" width="${s.w}" height="${s.h}" loading="lazy"></span><figcaption>${escape(s.name)}</figcaption></figure>`;
 }).join("\n")}
 </div>
 <p class="sign-lock">🔒 La signification de chaque panneau, le conseil « À moto » et les panneaux qui se ressemblent sont dans l'appli. <a href="${signsAppLink(root)}">Installer gratuitement →</a></p>
@@ -790,6 +840,7 @@ const home = {
     ],
     signsLabel: "Signalisation",
     signsH: "204 panneaux à connaître",
+    signsGuide: "Le guide des panneaux de signalisation du Québec",
     signsSub: "Ce que chaque panneau du Québec signifie, et ce qu'il faut retenir à moto.",
     signsCardH: "Apprends-les par cœur",
     signsCardP: "Les panneaux ratés reviennent jusqu'à ce que tu les saches.",
@@ -921,6 +972,7 @@ const home = {
     ],
     signsLabel: "Road signs",
     signsH: "204 road signs to know",
+    signsGuide: "Guide to Quebec road signs (in French)",
     signsSub: "What every Quebec road sign means, and what to remember on a motorcycle.",
     signsCardH: "Learn them by heart",
     signsCardP: "Signs you miss come back until you know them.",
@@ -1126,6 +1178,7 @@ function homeBody(lang, root) {
         <h3>${H.signsCardH}</h3>
         <p>${H.signsCardP}</p>
         ${H.signsRows.map(row).join("\n        ")}
+        <p class="guide-link"><a href="${root}guides/panneaux-signalisation-quebec/">${H.signsGuide} →</a></p>
       </div>
       ${H.signsShots.map(([f, alt], i) => `<figure${i ? ' class="low"' : ""}><img src="${root}site/${f}.webp" alt="${alt}" width="540" height="1054" loading="lazy"></figure>`).join("\n      ")}
     </div>
