@@ -407,15 +407,6 @@ const signsBadges = (root) => `<div class="app-badges">
   <a href="${signsAppLink(root)}"><img src="${root}site/google-play-fr.png" alt="Disponible sur Google Play" width="646" height="192"></a>
   <a href="${signsAppLink(root)}"><img src="${root}site/app-store-fr.svg" alt="Télécharger dans l'App Store" width="127" height="40"></a>
 </div>`;
-// Bandeau appli : capture d'écran de l'appli, 3 points et badges
-const signsAppBanner = (root, shot, h, points) => `<div class="sign-app">
-  <img class="shot" src="${root}site/${shot}.webp" alt="Écran de l'appli MotoMastery" width="540" height="1054" loading="lazy">
-  <div>
-    <p class="h">${h}</p>
-    <ul>${points.map((x) => `<li>${x}</li>`).join("")}</ul>
-    ${signsBadges(root)}
-  </div>
-</div>`;
 // Questions fréquentes du guide en accordéon, comme sur l'accueil
 const signsFaqBlock = (faq) => `<h2>Questions fréquentes</h2>
 <div class="sign-faq">
@@ -435,12 +426,17 @@ const signsQuiz = (root) => `<div class="sign-quiz" data-total="${signsQuizData.
 ${signsQuizData.map(([code, choices, answer], i) => `  <div class="sq-step" data-answer="${answer}"${i ? " hidden" : ""}>
     <p class="count">Panneau ${i + 1} sur ${signsQuizData.length}</p>
     <span class="sign-img"><img src="${root}site/signs/${code}.webp" alt="Panneau à reconnaître" width="120" height="120"${i ? ` loading="lazy"` : ""}></span>
-    <div class="opts">${choices.map((c) => `<button type="button">${c}</button>`).join("")}</div>
+    <div class="opts">${choices.map((c, k) => `<button type="button"><span class="k">${"ABC"[k]}</span>${c}</button>`).join("")}</div>
+    <p class="next" hidden><span class="spin"></span>${i + 1 < signsQuizData.length ? "Panneau suivant…" : "Calcul de ton score…"}</p>
   </div>`).join("\n")}
   <div class="result" hidden>
-    <p class="score"><span>0</span> / ${signsQuizData.length}</p>
-    <p class="msg">Il reste 199 panneaux à maîtriser. Dans l'appli, ceux que tu rates reviennent jusqu'à ce que tu les saches.</p>
+    <p class="score">Ton score : <span>0</span> / ${signsQuizData.length}</p>
+    <img class="logo" src="${root}site/logo-white.webp" alt="MotoMastery" width="334" height="154">
+    <p class="h">Plus de quiz comme celui-ci<br>dans l'appli MotoMastery</p>
+    <p class="sub">Cours, panneaux et examens blancs, 100 % moto</p>
+    <p class="free">Gratuite à télécharger</p>
     ${signsBadges(root)}
+    <button type="button" class="again">↻ Recommencer le test</button>
   </div>
 </div>`;
 
@@ -554,7 +550,6 @@ ${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explicat
     faq: signsFaq,
     body: (root) => `
 <p>La signalisation est l'un des grands thèmes de l'examen théorique moto. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà à quelle famille il appartient, avant même de lire son contenu.</p>
-${signsAppBanner(root, "04-carte-eclair", "Apprends les 204 panneaux dans l'appli", ["Cartes-éclair : les panneaux ratés reviennent", "Le conseil « À moto » pour chaque panneau", "Quiz sur les panneaux qui se ressemblent"])}
 <h2>Teste-toi : combien en reconnais-tu ?</h2>
 <p>5 panneaux, 30 secondes. Touche la bonne réponse.</p>
 ${signsQuiz(root)}
@@ -578,8 +573,7 @@ ${signTop12.map((code) => {
   return `  <figure><span class="sign-img"><img src="${root}site/signs/${code}.webp" alt="Panneau ${escape(s.name)}" width="${s.w}" height="${s.h}" loading="lazy"></span><figcaption>${escape(s.name)}</figcaption></figure>`;
 }).join("\n")}
 </div>
-<p class="sign-lock">🔒 La signification de chaque panneau, le conseil « À moto » et les panneaux qui se ressemblent sont dans l'appli.</p>
-${signsAppBanner(root, "03-panneaux", "Les 204 panneaux dans ta poche", ["Le répertoire complet, famille par famille", "408 questions de panneaux", "Gratuit, sans pub, sans créer de compte"])}
+<p class="sign-lock">🔒 La signification de chaque panneau, le conseil « À moto » et les panneaux qui se ressemblent sont dans l'appli. <a href="${signsAppLink(root)}">Installer gratuitement →</a></p>
 ${signsFaqBlock(signsFaq)}
 <p class="guide-note">MotoMastery est une application indépendante, non affiliée à la SAAQ. Pour les règles officielles, consulte <a href="https://saaq.gouv.qc.ca/" rel="noopener">saaq.gouv.qc.ca</a>.</p>`,
   },

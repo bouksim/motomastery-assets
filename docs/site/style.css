@@ -383,17 +383,6 @@ footer.site .legal { grid-column:1/-1; border-top:1px solid var(--divider); padd
 .app-badges img { height:56px; width:auto; }
 
 /* Guide des panneaux : bandeau appli, mini-quiz, familles, grille des 12 */
-.sign-app { display:grid; grid-template-columns:150px 1fr; gap:24px; align-items:center; margin:24px 0; padding:22px;
-  border-radius:24px; background:var(--surface-2); border:1px solid var(--divider); }
-.sign-app .shot { width:150px; height:auto; border-radius:22px; box-shadow:0 10px 30px rgba(0,0,0,.35); }
-.sign-app .h { margin:0 0 10px; font-size:20px; font-weight:800; }
-.sign-app ul { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
-.sign-app li { display:flex; gap:10px; }
-.sign-app li::before { content:"✓"; color:var(--success); font-weight:900; }
-.sign-app .app-badges { justify-content:flex-start; margin:14px 0 0; }
-.sign-app .app-badges img { height:44px; }
-@media (max-width:600px) { .sign-app { grid-template-columns:1fr; text-align:center; } .sign-app .shot { margin:0 auto; }
-  .sign-app ul { justify-items:center; } .sign-app .app-badges { justify-content:center; } }
 .sign-faq details { background:var(--surface-2); border-radius:16px; padding:2px 18px; margin:10px 0; }
 .sign-faq summary { cursor:pointer; list-style:none; font-weight:700; padding:14px 28px 14px 0; position:relative; }
 .sign-faq summary::-webkit-details-marker { display:none; }
@@ -410,13 +399,41 @@ footer.site .legal { grid-column:1/-1; border-top:1px solid var(--divider); padd
 .sign-quiz .opts { display:grid; gap:10px; margin-top:16px; }
 .sign-quiz button { font:inherit; color:inherit; text-align:left; background:var(--surface); border:1.5px solid var(--outline);
   border-radius:14px; padding:12px 16px; cursor:pointer; }
+.sign-quiz .opts button { display:flex; align-items:center; gap:12px; }
+.sign-quiz .k { flex:0 0 28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:14px;
+  background:var(--surface-2); color:var(--muted); }
+.sign-quiz button.good .k { background:var(--success); color:#fff; }
+.sign-quiz button.wrong .k { background:var(--error); color:#fff; }
+/* Chargement entre deux panneaux : par-dessus le bloc, sans changer sa taille */
+.sign-quiz { position:relative; }
+.sign-quiz .next { position:absolute; inset:0; z-index:2; margin:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:12px; border-radius:18px; background:rgba(14,16,19,.55); backdrop-filter:blur(2px); color:#fff; font-weight:700; font-size:16px; }
+.sign-quiz .next[hidden] { display:none; }
+.sign-quiz .spin { width:44px; height:44px; border-radius:50%; border:5px solid rgba(255,255,255,.25); border-top-color:#fff;
+  animation:sq-spin .8s linear infinite; }
+@keyframes sq-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .sign-quiz .spin { animation-duration:2.4s; } }
 .sign-quiz button:hover:not(:disabled) { border-color:var(--primary); }
 .sign-quiz button:disabled { cursor:default; }
 .sign-quiz button.good { border-color:var(--success); background:var(--success-container); color:var(--on-success-container); font-weight:700; }
 .sign-quiz button.wrong { border-color:var(--error); background:var(--error-container); color:var(--on-error-container); }
-.sign-quiz .score { font-size:44px; font-weight:800; margin:4px 0; }
-.sign-quiz .app-badges { margin:16px 0 4px; }
-.sign-quiz .app-badges img { height:46px; }
+/* Carte de fin du quiz : reprend l'écran de fin des Reels */
+.sign-quiz { box-sizing:border-box; }
+.sign-quiz.done { border-color:transparent; padding:0; overflow:hidden; display:flex; }
+.sign-quiz.done .result { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.sign-quiz.done .progress { display:none; }
+.sign-quiz .result { padding:26px 22px 22px; background:linear-gradient(170deg, #2979ff, #1a4fc4); color:#fff; }
+.sign-quiz .result p { margin:0; }
+.sign-quiz .result .score { display:inline-block; padding:6px 16px; border-radius:999px; background:rgba(255,255,255,.16); font-weight:800; font-size:18px; }
+.sign-quiz .result .logo { display:block; width:190px; height:auto; margin:18px auto 14px; }
+.sign-quiz .result .h { font-size:24px; font-weight:800; line-height:1.25; }
+.sign-quiz .result .sub { margin-top:8px; color:#e3ecff; }
+.sign-quiz .result .free { margin-top:12px; color:#ffb648; font-weight:800; font-size:18px; }
+.sign-quiz .result .app-badges { margin:16px 0 0; }
+.sign-quiz .result .app-badges img { height:48px; }
+.sign-quiz .result .again { margin:14px auto 0; display:inline-block; width:auto; text-align:center; background:transparent;
+  color:#fff; border:1.5px solid rgba(255,255,255,.5); border-radius:999px; padding:8px 18px; font-size:14px; }
+.sign-quiz .result .again:hover { border-color:#fff; }
 .sign-quiz [hidden] { display:none; }
 .sign-shapes { list-style:none; padding:0; display:grid; gap:10px; }
 .sign-shapes li { display:flex; gap:12px; align-items:center; }
