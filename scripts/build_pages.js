@@ -367,10 +367,6 @@ const cta = (root, h, p) => `
 <p class="guide-note">MotoMastery est une application indépendante, non affiliée à la SAAQ. Pour les règles officielles et les démarches à jour, consulte <a href="https://saaq.gouv.qc.ca/" rel="noopener">saaq.gouv.qc.ca</a>.</p>`;
 
 const essentials = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "essentials.json"), "utf8"));
-const signCard = (s, root) => `<div class="sign-item">
-  <span class="sign-img"><img src="${root}site/signs/${s.code}.webp" alt="Panneau ${escape(s.name)}" width="${s.w}" height="${s.h}" loading="lazy"></span>
-  <div><h3>${escape(s.name)}</h3><p>${escape(s.meaning)}</p>${s.keyPoint ? `<p class="key"><strong>À moto :</strong> ${escape(s.keyPoint)}</p>` : ""}</div>
-</div>`;
 
 // Questions fréquentes d'un guide : affichées en H3 + paragraphe (texte visible,
 // lu par Google) et reprises en FAQPage dans les données structurées
@@ -400,6 +396,68 @@ const examFaq = [
     "Les frais et les pièces demandées sont fixés par la SAAQ et peuvent changer : vérifie-les sur saaq.gouv.qc.ca au moment de prendre rendez-vous."],
   ["MotoMastery remplace-t-elle le guide officiel ?",
     "Non. MotoMastery est une application indépendante, non affiliée à la SAAQ. Elle t'aide à apprendre et à t'entraîner ; pour les règles officielles, le guide de la SAAQ reste la référence."],
+];
+
+// Guide des panneaux : la page donne l'essentiel (forme et couleur, familles,
+// noms des panneaux clés) ; la signification détaillée, le conseil « À moto »
+// et les panneaux qui se ressemblent restent dans l'appli.
+// Les badges passent par /app pour compter les visites venues du guide.
+const signsAppLink = (root) => `${root}app/?src=site&c=guide-panneaux`;
+const signsBadges = (root) => `<div class="app-badges">
+  <a href="${signsAppLink(root)}"><img src="${root}site/google-play-fr.png" alt="Disponible sur Google Play" width="646" height="192"></a>
+  <a href="${signsAppLink(root)}"><img src="${root}site/app-store-fr.svg" alt="Télécharger dans l'App Store" width="127" height="40"></a>
+</div>`;
+const signsAppBanner = (root, h, p) => `<div class="sign-app">
+  <div><h2>${h}</h2><p>${p}</p></div>
+  ${signsBadges(root)}
+</div>`;
+
+// Mini-quiz : 5 panneaux, réponse dans data-answer (index du bon choix)
+const signsQuizData = [
+  ["D-310-2", ["Pont mobile plus loin", "Chaussée glissante pour les motos", "Accès interdit aux motos"], 1],
+  ["P-140-1", ["Dépassement interdit", "Accès interdit aux autos", "Route à deux voies"], 0],
+  ["T-10", ["Arrêt à l'intersection", "Signaleur routier", "Fin des travaux"], 1],
+  ["D-270-14", ["Ferme plus loin", "Parc national", "Orignaux"], 2],
+  ["D-260", ["Arrêt d'autobus scolaire plus loin", "Terminus d'autobus", "Voie réservée aux autobus"], 0],
+];
+const signsQuiz = (root) => `<div class="sign-quiz" data-total="${signsQuizData.length}">
+  <div class="progress"><i></i></div>
+${signsQuizData.map(([code, choices, answer], i) => `  <div class="sq-step" data-answer="${answer}"${i ? " hidden" : ""}>
+    <p class="count">Panneau ${i + 1} sur ${signsQuizData.length}</p>
+    <span class="sign-img"><img src="${root}site/signs/${code}.webp" alt="Panneau à reconnaître" width="120" height="120"${i ? ` loading="lazy"` : ""}></span>
+    <div class="opts">${choices.map((c) => `<button type="button">${c}</button>`).join("")}</div>
+  </div>`).join("\n")}
+  <div class="result" hidden>
+    <p class="score"><span>0</span> / ${signsQuizData.length}</p>
+    <p class="msg">Il reste 199 panneaux à maîtriser. Dans l'appli, ceux que tu rates reviennent jusqu'à ce que tu les saches.</p>
+    ${signsBadges(root)}
+  </div>
+</div>`;
+
+const signShapes = [
+  ["#f5c400", "Losange jaune", "danger", "un risque plus loin"],
+  ["#ffffff", "Blanc, souvent cerclé ou barré de rouge", "prescription", "une obligation ou une interdiction"],
+  ["#ff7a00", "Orange", "travaux", "un chantier et ses consignes temporaires"],
+  ["#c6f000", "Jaune-vert fluo", "zone scolaire", "une école ou des écoliers"],
+  ["#1f8f4e", "Vert ou bleu", "indication", "une direction, une distance ou un service"],
+];
+const signFamilies = [
+  ["Danger", 75, "Virage, chaussée glissante, animaux : un danger plus loin.", ["D-310-2", "D-360", "D-270-14"]],
+  ["Prescription", 66, "Arrêt, vitesse, sens interdit : ce qui est obligatoire ou interdit.", ["P-10", "P-20-1", "P-70-2"]],
+  ["Travaux", 32, "Un chantier et ses consignes temporaires.", ["T-10", "T-50-1"]],
+  ["Zone scolaire", 6, "Une école ou un arrêt d'autobus scolaire.", ["D-265", "D-260"]],
+  ["Indication", 16, "Directions, distances et services.", []],
+  ["Panonceaux", 9, "Petits panneaux sous un autre, pour le préciser.", []],
+];
+const signTop12 = ["P-10", "P-20-1", "P-70-2", "P-140-1", "P-40-1", "P-150-2", "D-310-2", "D-180-1", "D-270-14", "D-260", "T-10", "T-50-1"];
+
+const signsFaq = [
+  ["Combien y a-t-il de panneaux de signalisation au Québec ?",
+    "Il en existe plusieurs centaines. MotoMastery en couvre 204, les plus utiles pour l'examen et la route, répartis en 6 familles : danger, prescription, travaux, zone scolaire, indication et panonceaux."],
+  ["Les panneaux font-ils partie de l'examen théorique moto ?",
+    "Oui, la signalisation est l'un des grands thèmes de l'examen théorique, avec le Code de la sécurité routière et les techniques de conduite d'une moto (voir <a href=\"../examen-theorique-moto/\">l'examen théorique moto</a>)."],
+  ["Comment apprendre les panneaux rapidement ?",
+    "Commence par la forme et la couleur, qui donnent la famille. Puis répète en petites séances avec des cartes-éclair, en revenant surtout sur les panneaux ratés et sur ceux qui se ressemblent."],
 ];
 
 const guides = [
@@ -476,31 +534,44 @@ ${cta(root, "Entraîne-toi comme à l'examen", "Des cours complets, une explicat
   {
     slug: "panneaux-signalisation-quebec",
     short: "Les panneaux à connaître",
-    h1: "Panneaux de signalisation du Québec : ceux à connaître à moto",
-    teaser: "Les 6 familles de panneaux et les 20 incontournables, avec ce qu'il faut retenir à moto.",
-    title: "Panneaux du Québec : les 20 à connaître à moto – MotoMastery",
+    h1: "Panneaux de signalisation du Québec : l'essentiel pour le permis moto",
+    teaser: "Teste-toi en 5 panneaux, reconnais une famille à sa forme et sa couleur, et découvre les 12 panneaux à connaître.",
+    title: "Panneaux de signalisation du Québec : l'essentiel moto – MotoMastery",
     published: "2026-11-27",
-    description: "Les familles de panneaux de signalisation du Québec et 20 panneaux incontournables pour l'examen moto : ce qu'ils signifient et ce qu'il faut retenir à moto.",
+    updated: "2026-12-28",
+    description: "Teste-toi sur 5 panneaux, apprends à reconnaître les 6 familles de panneaux du Québec à leur forme et leur couleur, et découvre les 12 panneaux à connaître pour l'examen moto.",
+    script: "signs-quiz.js",
+    faq: signsFaq,
     body: (root) => `
-<p>La signalisation est l'un des grands thèmes de l'examen théorique. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà beaucoup de choses, avant même de lire son contenu.</p>
-<h2>Les 6 familles de panneaux</h2>
-<ul>
-  <li><strong>Prescription</strong> : ce qui est obligatoire ou interdit (arrêt, vitesse, sens interdit, stationnement). Le rouge signale une interdiction.</li>
-  <li><strong>Danger</strong> : en losange jaune, ils annoncent un danger plus loin (virage, chaussée glissante, animaux).</li>
-  <li><strong>Travaux</strong> : en orange, ils signalent un chantier et ses consignes temporaires.</li>
-  <li><strong>Zone scolaire</strong> : ils annoncent une école ou un arrêt d'autobus scolaire ; redouble de prudence.</li>
-  <li><strong>Indication</strong> : directions, distances et services.</li>
-  <li><strong>Panonceaux</strong> : de petits panneaux placés sous un autre pour le préciser (distance, heures, direction).</li>
+<p>La signalisation est l'un des grands thèmes de l'examen théorique moto. Bonne nouvelle : la forme et la couleur d'un panneau disent déjà à quelle famille il appartient, avant même de lire son contenu.</p>
+${signsAppBanner(root, "Entraîne-toi sur les 204 panneaux", "Cartes-éclair, quiz et révision des panneaux ratés dans l'appli MotoMastery. Gratuite, sans pub, sans créer de compte.")}
+<h2>Teste-toi : combien en reconnais-tu ?</h2>
+<p>5 panneaux, 30 secondes. Touche la bonne réponse.</p>
+${signsQuiz(root)}
+<h2>Reconnaître un panneau à sa forme et sa couleur</h2>
+<ul class="sign-shapes">
+${signShapes.map(([color, shape, fam, what]) => `  <li><span class="swatch" style="background:${color}"></span><span><strong>${shape}</strong> : ${fam}, ${what}</span></li>`).join("\n")}
 </ul>
-<h2>Les 20 incontournables</h2>
-${Object.entries(essentials.families).map(([id, title]) => {
-  const list = essentials.signs.filter((x) => x.family === id);
-  return list.length ? `<h3 class="family">${title}</h3>
-<div class="sign-list">
-${list.map((x) => signCard(x, root)).join("\n")}
-</div>` : "";
+<h2>Les 6 familles de panneaux</h2>
+<p>MotoMastery couvre 204 panneaux, répartis en 6 familles.</p>
+<div class="sign-families">
+${signFamilies.map(([name, count, desc, codes]) => `  <div class="sign-family">
+    <div class="thumbs">${codes.map((c) => `<img src="${root}site/signs/${c}.webp" alt="" width="40" height="40" loading="lazy">`).join("")}</div>
+    <h3>${name}</h3><p class="count">${count} panneaux</p><p>${desc}</p>
+  </div>`).join("\n")}
+</div>
+<h2>12 panneaux à reconnaître absolument</h2>
+<p>Parmi les plus fréquents à l'examen et sur la route.</p>
+<div class="sign-grid">
+${signTop12.map((code) => {
+  const s = essentials.signs.find((x) => x.code === code);
+  return `  <figure><span class="sign-img"><img src="${root}site/signs/${code}.webp" alt="Panneau ${escape(s.name)}" width="${s.w}" height="${s.h}" loading="lazy"></span><figcaption>${escape(s.name)}</figcaption></figure>`;
 }).join("\n")}
-${cta(root, "Les 204 panneaux dans ta poche", "Le répertoire complet, des cartes-éclair et 408 questions de panneaux : les panneaux ratés reviennent jusqu'à ce que tu les saches.")}`,
+</div>
+<p class="sign-lock">🔒 La signification de chaque panneau, le conseil « À moto » et les panneaux qui se ressemblent sont dans l'appli.</p>
+${signsAppBanner(root, "Les 204 panneaux dans ta poche", "Cartes-éclair et 408 questions de panneaux : ceux que tu rates reviennent jusqu'à ce que tu les saches.")}
+${faqBlock(signsFaq)}
+<p class="guide-note">MotoMastery est une application indépendante, non affiliée à la SAAQ. Pour les règles officielles, consulte <a href="https://saaq.gouv.qc.ca/" rel="noopener">saaq.gouv.qc.ca</a>.</p>`,
   },
 ];
 
@@ -623,6 +694,7 @@ for (const g of guides) {
     root: "../../",
     canonical: `guides/${g.slug}/`,
     ld: guideLd(g),
+    script: g.script,
   }));
 }
 
